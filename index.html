@@ -127,9 +127,8 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte',
   rsOnly: 'Solo tesi Research', rsNote: '<b>Research</b>: tesi magistrali orientate alla ricerca, con una domanda aperta e l\'obiettivo di pubblicare i risultati in un workshop o una conferenza internazionale. Indicate per chi pensa al dottorato.', rq: 'Domanda di ricerca',
   disc: 'In discussione', discN: 'Già in discussione con uno studente: puoi comunque scrivermi.',
-  pre: 'Prerequisiti', interest: 'Mi interessa', contacts: 'Contatti', none: 'Nessuna proposta con questi filtri.',
-  email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',
-  subj: 'Tesi: ', body: (t, l) => 'Buongiorno professore,\n\nsono interessato/a alla proposta di tesi "' + t + '" (' + l + ').\n\nCorso di laurea:\nEsami pertinenti sostenuti:\n\nGrazie,\n'},
+  pre: 'Prerequisiti', none: 'Nessuna proposta con questi filtri.',
+  email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',},
  en: {title: 'Theses with Andrea Lanzi', h1: 'Theses in systems security',
   lead: 'Bachelor\'s and master\'s thesis proposals supervised by Andrea Lanzi, Department of Computer Science, University of Milan. Topics: fuzzing, AI agent security, malware analysis (including machine learning) and embedded systems.',
   s1: '<b>Pick a proposal</b> below, or bring your own idea on the same topics.',
@@ -141,9 +140,8 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals',
   rsOnly: 'Research theses only', rsNote: '<b>Research</b>: research-oriented master\'s theses with an open question and the goal of publishing the results at an international workshop or conference. A good fit if you are considering a PhD.', rq: 'Research question',
   disc: 'Under discussion', discN: 'Already under discussion with a student: you can still contact me.',
-  pre: 'Prerequisites', interest: 'I\'m interested', contacts: 'Contact', none: 'No proposals match these filters.',
-  email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',
-  subj: 'Thesis: ', body: (t, l) => 'Dear Professor Lanzi,\n\nI am interested in the thesis proposal "' + t + '" (' + l + ').\n\nDegree programme:\nRelevant exams passed:\n\nBest regards,\n'}
+  pre: 'Prerequisites', none: 'No proposals match these filters.',
+  email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',}
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('tesi-lang') || 'en';
 if (!S[lang]) lang = 'en';
@@ -153,12 +151,6 @@ const lev = (v) => L()[v] || v || '';
 const f = {liv: '', area: '', rs: false, q: ''};
 const okRs = (p) => !f.rs || p.tipo === 'Research';
 let dati = null;
-
-function mailto(p) {
-  if (!dati.email) return '';
-  const t = tr(p, 'title');
-  return 'mailto:' + dati.email + '?subject=' + encodeURIComponent(L().subj + t) + '&body=' + encodeURIComponent(L().body(t, lev(p.livello)));
-}
 
 function renderStatic() {
   document.documentElement.lang = lang;
@@ -176,8 +168,7 @@ function renderProposte() {
     && (!q || [p.titolo, p.title_en, p.descrizione, p.description_en, p.prerequisiti, p.prerequisites_en, p.domanda, p.question_en, p.area, p.tipo].join(' ').toLowerCase().includes(q)));
   $('n-prop').textContent = L().nProp(list.length, dati.proposte.length);
   $('grid').innerHTML = list.length ? list.map((p) => {
-    const m = mailto(p), pre = tr(p, 'prerequisites'), rq = tr(p, 'question');
-    const cta = m ? `<a class="btn" href="${esc(m)}">${L().interest}</a>` : `<a class="btn ghost" href="${esc(dati.paginaDocente)}">${L().contacts}</a>`;
+    const pre = tr(p, 'prerequisites'), rq = tr(p, 'question');
     const di = p.stato === 'In discussione';
     return `<article class="card${di ? ' disc' : ''}">
       <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}${p.tipo === 'Research' ? '<span class="tag t-rs">Research</span>' : ''}${di ? `<span class="tag t-di">${L().disc}</span>` : ''}</div>
@@ -186,7 +177,6 @@ function renderProposte() {
       <p>${esc(tr(p, 'description'))}</p>
       ${pre ? `<p class="pre"><b>${L().pre}:</b> ${esc(pre)}</p>` : ''}
       ${di ? `<p class="disc-n">${L().discN}</p>` : ''}
-      ${cta}
     </article>`;
   }).join('') : `<p class="empty">${L().none}</p>`;
 }
