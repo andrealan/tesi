@@ -9,4 +9,4 @@ Sito statico (GitHub Pages) con le proposte di tesi disponibili e le tesi comple
     oppure un link `https://` (es. al deposito d'ateneo); `codice` è un link `https://` facoltativo.
 - `pdf/` – gli elaborati pubblicati con il consenso degli studenti.
 
-Pubblicazione: Settings → Pages → «Deploy from a branch», branch `main`, cartella `/ (root)`.
+Pubblicazione: Settings → Pages → Source «Deploy from a branch», branch `main`, cartella `/ (root)`, poi Save.
