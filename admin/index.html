@@ -412,6 +412,7 @@ function showApp(on) {
   $('login').hidden = on;
   ['ricarica', 'esporta', 'nuova', 'esci'].forEach((k) => { $(k).hidden = !on; });
   document.querySelector('.tools').hidden = !on;
+  document.querySelector('.legend').hidden = !on; $('lang').hidden = !on;
   if (!on) { rows = []; loaded = false; render(); $('state').hidden = true; $('sync').textContent = ''; }
 }
 $('login-f').addEventListener('submit', async (e) => {
