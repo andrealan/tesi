@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tesi con Andrea Lanzi</title>
-<meta name="description" content="Bachelor's and master's thesis proposals in systems security, and completed theses / Proposte di tesi triennali e magistrali in sicurezza dei sistemi e tesi completate.">
+<meta name="description" content="Bachelor's and master's thesis proposals in systems security / Proposte di tesi triennali e magistrali in sicurezza dei sistemi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
    IDEA: una carta dei territori di ricerca: ogni area è una regione, ogni tesi un punto da raggiungere
    PICTURE: l'elenco delle proposte filtrabile, introdotto da una legenda delle aree con i conteggi
    COLOUR and TYPE: mare #bfe3ee, terra #fbfbf2, contorno #a8551b, inchiostro #13242e, percorso #d6127e; Overpass
-   LAYOUT: fascia titolo con legenda aree, proposte in griglia di schede, tesi completate in elenco, piè di pagina */
+   LAYOUT: fascia titolo con legenda aree, proposte in griglia di schede, piè di pagina */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4eef1);--mut:light-dark(#4f6470,#9fb4bd);
 --sea:light-dark(#bfe3ee,#12323f);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9e2dc,#24414e);
@@ -32,12 +32,10 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;margin-right:8px}
 .how b{font-weight:600}
 .areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-weight:600}
 .lang{position:absolute;top:16px;right:max(5vw,16px);display:flex;gap:0;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
 .lang .chip{min-height:40px;padding:4px 16px;border:0;border-radius:0;font-weight:600}
 @media(max-width:700px){.lang{position:static;margin:0 0 18px;width:max-content}}
 .top{position:relative}
-.nav a{text-decoration:none;border-bottom:2px solid var(--route);padding-bottom:2px}
 .chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chip.rs-f[aria-pressed=true]{background:var(--route);border-color:var(--route);color:#fff}
@@ -66,17 +64,9 @@ select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card)
 .btn.off{border-style:dashed;color:var(--mut);border-color:var(--mut);background:transparent;cursor:default}
 .card .btn{align-self:flex-start;margin-top:auto}
 .empty{color:var(--mut);padding:18px 0}
-.done{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.row h3{font-size:18px;font-weight:600;text-wrap:pretty}
-.row .who{font-size:15px;margin-top:6px}
-.row .who span{color:var(--mut)}
-.row .abs{font-size:15px;margin:10px 0 0;max-width:75ch}
-.row .abs.ph{color:var(--mut);font-style:italic}
-.row .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .contact{font-size:15px;color:var(--mut);margin-top:10px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
-@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.row .acts{justify-content:flex-start}}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -91,7 +81,6 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
       <li data-i="s3"></li>
     </ol>
     <p class="contact" id="contact"></p>
-    <nav class="nav" id="nav"><a href="#proposte" data-i="navP"></a><a href="#completate" data-i="navC"></a></nav>
   </div>
 </header>
 
@@ -110,12 +99,6 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     </div>
   </section>
 
-  <section class="band" id="completate" aria-labelledby="h-done" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-h"><h2 id="h-done" data-i="navC"></h2><span class="count" id="n-done"></span></div>
-      <div class="done" id="done"></div>
-    </div>
-  </section>
 </main>
 
 <footer class="band" style="padding-block:24px">
@@ -134,13 +117,12 @@ const S = {
   s1: '<b>Scegli una proposta</b> qui sotto, oppure arriva con un\'idea tua sugli stessi temi.',
   s2: '<b>Scrivimi</b> indicando la proposta, il corso di laurea e gli esami pertinenti che hai sostenuto.',
   s3: '<b>Ne parliamo</b> in un breve colloquio per definire obiettivi e tempi.',
-  navP: 'Proposte disponibili', navC: 'Tesi completate', sections: 'Sezioni', allLev: 'Triennali e magistrali', Triennale: 'Triennale', Magistrale: 'Magistrale',
+  navP: 'Proposte disponibili', allLev: 'Triennali e magistrali', Triennale: 'Triennale', Magistrale: 'Magistrale',
   level: 'Livello', search: 'Cerca per parola chiave…', searchL: 'Cerca tra le proposte', areaL: 'Area di ricerca', allAreas: 'Tutte le aree',
   loading: 'Caricamento delle proposte…', loadErr: 'Non è stato possibile caricare le proposte. Riprova più tardi.',
-  nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte', nDone: (n) => n + ' tesi',
+  nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte',
   rsOnly: 'Solo tesi Research', rsNote: '<b>Research</b>: tesi magistrali orientate alla ricerca, con una domanda aperta e l\'obiettivo di pubblicare i risultati in un workshop o una conferenza internazionale. Indicate per chi pensa al dottorato.', rq: 'Domanda di ricerca',
   pre: 'Prerequisiti', interest: 'Mi interessa', contacts: 'Contatti', none: 'Nessuna proposta con questi filtri.',
-  ay: 'A.A. ', absSoon: 'Abstract in arrivo.', pdf: 'Leggi la tesi (PDF)', noPdf: 'PDF non ancora disponibile', code: 'Codice', noDone: 'Nessuna tesi completata da mostrare.',
   email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',
   subj: 'Tesi: ', body: (t, l) => 'Buongiorno professore,\n\nsono interessato/a alla proposta di tesi "' + t + '" (' + l + ').\n\nCorso di laurea:\nEsami pertinenti sostenuti:\n\nGrazie,\n'},
  en: {title: 'Theses with Andrea Lanzi', h1: 'Theses in systems security',
@@ -148,13 +130,12 @@ const S = {
   s1: '<b>Pick a proposal</b> below, or bring your own idea on the same topics.',
   s2: '<b>Email me</b> with the proposal, your degree programme and the relevant exams you have passed.',
   s3: '<b>We talk</b> in a short meeting to agree on goals and timeline.',
-  navP: 'Available proposals', navC: 'Completed theses', sections: 'Sections', allLev: 'Bachelor and master', Triennale: 'Bachelor', Magistrale: 'Master',
+  navP: 'Available proposals', allLev: 'Bachelor and master', Triennale: 'Bachelor', Magistrale: 'Master',
   level: 'Level', search: 'Search by keyword…', searchL: 'Search proposals', areaL: 'Research area', allAreas: 'All areas',
   loading: 'Loading proposals…', loadErr: 'The proposals could not be loaded. Please try again later.',
-  nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals', nDone: (n) => n + (n === 1 ? ' thesis' : ' theses'),
+  nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals',
   rsOnly: 'Research theses only', rsNote: '<b>Research</b>: research-oriented master\'s theses with an open question and the goal of publishing the results at an international workshop or conference. A good fit if you are considering a PhD.', rq: 'Research question',
   pre: 'Prerequisites', interest: 'I\'m interested', contacts: 'Contact', none: 'No proposals match these filters.',
-  ay: 'A.Y. ', absSoon: 'Abstract coming soon.', pdf: 'Read the thesis (PDF)', noPdf: 'PDF not yet available', code: 'Code', noDone: 'No completed theses to show.',
   email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',
   subj: 'Thesis: ', body: (t, l) => 'Dear Professor Lanzi,\n\nI am interested in the thesis proposal "' + t + '" (' + l + ').\n\nDegree programme:\nRelevant exams passed:\n\nBest regards,\n'}
 };
@@ -178,7 +159,6 @@ function renderStatic() {
   document.title = L().title;
   document.querySelectorAll('[data-i]').forEach((el) => { el.innerHTML = L()[el.dataset.i]; });
   document.querySelectorAll('.lang .chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
-  $('nav').setAttribute('aria-label', L().sections);
   $('f-liv').setAttribute('aria-label', L().level);
   $('f-q').placeholder = L().search; $('f-q').setAttribute('aria-label', L().searchL);
   $('areas').setAttribute('aria-label', L().areaL);
@@ -209,26 +189,6 @@ function renderAree() {
   $('areas').innerHTML = [''].concat(presenti).map((a) => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a === f.area}">${a ? esc(a) : L().allAreas}<small>${n(a)}</small></button>`).join('');
 }
 
-function renderCompletate() {
-  const list = dati.completate;
-  $('n-done').textContent = list.length ? L().nDone(list.length) : '';
-  $('done').innerHTML = list.length ? list.map((t) => {
-    const pdf = safeUrl(t.pdf), code = safeUrl(t.codice), abs = tr(t, 'abstract');
-    const meta = [lev(t.livello), t.anno ? L().ay + t.anno : ''].filter(Boolean).join(', ');
-    return `<article class="row">
-      <div>
-        <h3>${esc(tr(t, 'title'))}</h3>
-        <p class="who">${esc(t.studente)}${meta ? ` <span>— ${esc(meta)}</span>` : ''}</p>
-        ${abs ? `<p class="abs">${esc(abs)}</p>` : `<p class="abs ph">${L().absSoon}</p>`}
-      </div>
-      <div class="acts">
-        ${pdf ? `<a class="btn" href="${esc(pdf)}">${L().pdf}</a>` : `<span class="btn off">${L().noPdf}</span>`}
-        ${code ? `<a class="btn ghost" href="${esc(code)}">${L().code}</a>` : ''}
-      </div>
-    </article>`;
-  }).join('') : `<p class="empty">${L().noDone}</p>`;
-}
-
 function renderContatti() {
   $('contact').innerHTML = dati.email ? L().email + '<a href="mailto:' + esc(dati.email) + '">' + esc(dati.email) + '</a>' : L().page(esc(dati.paginaDocente));
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dati.aggiornato || '');
@@ -237,7 +197,7 @@ function renderContatti() {
 
 function renderAll() {
   renderStatic();
-  if (dati) { renderContatti(); renderAree(); renderProposte(); renderCompletate(); }
+  if (dati) { renderContatti(); renderAree(); renderProposte(); }
 }
 
 document.querySelector('.lang').addEventListener('click', (e) => {
@@ -251,7 +211,7 @@ $('areas').addEventListener('click', (e) => { const b = e.target.closest('.chip'
 
 renderStatic();
 fetch('tesi.json', {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-  dati = {email: '', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: [], completate: [], ...d};
+  dati = {email: '', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: [], ...d};
   dati.paginaDocente = safeUrl(dati.paginaDocente) || 'https://lanzi.di.unimi.it/';
   if (!/^[^\s@<>"']+@[^\s@<>"']+$/.test(dati.email)) dati.email = '';
   renderAll();
