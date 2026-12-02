@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tesi con Andrea Lanzi</title>
+<meta name="description" content="Proposte di tesi triennali e magistrali in sicurezza dei sistemi e tesi completate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: invito chiaro e sobrio rivolto agli studenti, da docente di sicurezza dei sistemi
+   IDEA: una carta dei territori di ricerca: ogni area è una regione, ogni tesi un punto da raggiungere
+   PICTURE: l'elenco delle proposte filtrabile, introdotto da una legenda delle aree con i conteggi
+   COLOUR and TYPE: mare #bfe3ee, terra #fbfbf2, contorno #a8551b, inchiostro #13242e, percorso #d6127e; Overpass
+   LAYOUT: fascia titolo con legenda aree, proposte in griglia di schede, tesi completate in elenco, piè di pagina */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4eef1);--mut:light-dark(#4f6470,#9fb4bd);
+--sea:light-dark(#bfe3ee,#12323f);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9e2dc,#24414e);
+--route:light-dark(#d6127e,#ff5fb0);--brown:light-dark(#a8551b,#e0965c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea)}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18ch}
+.lead{font-size:18px;max-width:62ch;margin:14px 0 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px;padding:0;list-style:none;counter-reset:s}
+.how li{background:color-mix(in srgb,var(--bg) 75%,transparent);border-radius:14px;padding:14px 16px;font-size:15px;counter-increment:s}
+.how li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;margin-right:8px}
+.how b{font-weight:600}
+.areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-weight:600}
+.nav a{text-decoration:none;border-bottom:2px solid var(--route);padding-bottom:2px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip small{font-variant-numeric:tabular-nums;opacity:.75}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.count{color:var(--mut);font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.grow{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{border-radius:999px;padding:1px 10px;font-weight:600;border:1.5px solid currentColor;white-space:nowrap}
+.t-area{color:var(--brown)}.t-liv{color:var(--mut);font-weight:400}
+.card h3{font-size:19px;font-weight:600;text-wrap:pretty}
+.card p{margin:0;font-size:15px}
+.pre{font-size:14px;color:var(--mut)}
+.pre b{color:var(--ink);font-weight:600}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.off{border-style:dashed;color:var(--mut);border-color:var(--mut);background:transparent;cursor:default}
+.card .btn{align-self:flex-start;margin-top:auto}
+.empty{color:var(--mut);padding:18px 0}
+.done{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row h3{font-size:18px;font-weight:600;text-wrap:pretty}
+.row .who{font-size:15px;margin-top:6px}
+.row .who span{color:var(--mut)}
+.row .abs{font-size:15px;margin:10px 0 0;max-width:75ch}
+.row .abs.ph{color:var(--mut);font-style:italic}
+.row .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.contact{font-size:15px;color:var(--mut);margin-top:10px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.row .acts{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Tesi in sicurezza dei sistemi</h1>
+    <p class="lead">Proposte di tesi triennali e magistrali seguite da Andrea Lanzi, Dipartimento di Informatica, Università degli Studi di Milano. Temi: fuzzing, sicurezza degli agenti AI, analisi del malware (anche con machine learning) e sistemi embedded.</p>
+    <ol class="how">
+      <li><b>Scegli una proposta</b> qui sotto, oppure arriva con un'idea tua sugli stessi temi.</li>
+      <li><b>Scrivimi</b> indicando la proposta, il corso di laurea e gli esami pertinenti che hai sostenuto.</li>
+      <li><b>Ne parliamo</b> in un breve colloquio per definire obiettivi e tempi.</li>
+    </ol>
+    <p class="contact" id="contact"></p>
+    <nav class="nav" aria-label="Sezioni"><a href="#proposte">Proposte disponibili</a><a href="#completate">Tesi completate</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="proposte" aria-labelledby="h-prop">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-prop">Proposte disponibili</h2><span class="count" id="n-prop"></span></div>
+      <div class="tools">
+        <select id="f-liv" aria-label="Livello"><option value="">Triennali e magistrali</option><option>Triennale</option><option>Magistrale</option></select>
+        <input id="f-q" class="grow" type="search" placeholder="Cerca per parola chiave…" aria-label="Cerca tra le proposte">
+      </div>
+      <div class="areas" id="areas" role="group" aria-label="Area di ricerca" style="margin:0 0 18px"></div>
+      <div class="grid" id="grid"><p class="empty">Caricamento delle proposte…</p></div>
+    </div>
+  </section>
+
+  <section class="band" id="completate" aria-labelledby="h-done" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="h-done">Tesi completate</h2><span class="count" id="n-done"></span></div>
+      <div class="done" id="done"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap" id="foot">Andrea Lanzi · Università degli Studi di Milano</div>
+</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : (/^pdf\/[\w.\-]+\.pdf$/.test(String(u || '')) ? String(u) : '');
+const AREE = ['Fuzzing', 'AI-agentic security', 'ML malware analysis', 'Malware analysis', 'Embedded security'];
+const f = {liv: '', area: '', q: ''};
+let dati = null;
+
+function mailto(p) {
+  if (!dati.email) return '';
+  const s = encodeURIComponent('Tesi: ' + p.titolo);
+  const b = encodeURIComponent('Buongiorno professore,\n\nsono interessato/a alla proposta di tesi "' + p.titolo + '" (' + p.livello + ').\n\nCorso di laurea:\nEsami pertinenti sostenuti:\n\nGrazie,\n');
+  return 'mailto:' + dati.email + '?subject=' + s + '&body=' + b;
+}
+
+function renderProposte() {
+  const q = f.q.trim().toLowerCase();
+  const list = dati.proposte.filter((p) => (!f.liv || p.livello === f.liv) && (!f.area || p.area === f.area)
+    && (!q || [p.titolo, p.descrizione, p.prerequisiti, p.area].join(' ').toLowerCase().includes(q)));
+  $('n-prop').textContent = list.length === dati.proposte.length ? dati.proposte.length + ' proposte' : list.length + ' di ' + dati.proposte.length + ' proposte';
+  $('grid').innerHTML = list.length ? list.map((p) => {
+    const m = mailto(p);
+    const cta = m ? `<a class="btn" href="${esc(m)}">Mi interessa</a>` : `<a class="btn ghost" href="${esc(dati.paginaDocente)}">Contatti</a>`;
+    return `<article class="card">
+      <div class="tags"><span class="tag t-area">${esc(p.area)}</span><span class="tag t-liv">${esc(p.livello)}</span></div>
+      <h3>${esc(p.titolo)}</h3>
+      <p>${esc(p.descrizione)}</p>
+      ${p.prerequisiti ? `<p class="pre"><b>Prerequisiti:</b> ${esc(p.prerequisiti)}</p>` : ''}
+      ${cta}
+    </article>`;
+  }).join('') : '<p class="empty">Nessuna proposta con questi filtri.</p>';
+}
+
+function renderAree() {
+  const n = (a) => dati.proposte.filter((p) => (!a || p.area === a) && (!f.liv || p.livello === f.liv)).length;
+  const presenti = AREE.filter((a) => dati.proposte.some((p) => p.area === a)).concat([...new Set(dati.proposte.map((p) => p.area))].filter((a) => !AREE.includes(a)));
+  $('areas').innerHTML = [''].concat(presenti).map((a) => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a === f.area}">${a ? esc(a) : 'Tutte le aree'}<small>${n(a)}</small></button>`).join('');
+}
+
+function renderCompletate() {
+  const list = dati.completate;
+  $('n-done').textContent = list.length ? list.length + ' tesi' : '';
+  $('done').innerHTML = list.length ? list.map((t) => {
+    const pdf = safeUrl(t.pdf), code = safeUrl(t.codice);
+    const meta = [t.livello, t.anno ? 'A.A. ' + t.anno : ''].filter(Boolean).join(', ');
+    return `<article class="row">
+      <div>
+        <h3>${esc(t.titolo)}</h3>
+        <p class="who">${esc(t.studente)}${meta ? ` <span>— ${esc(meta)}</span>` : ''}</p>
+        ${t.abstract ? `<p class="abs">${esc(t.abstract)}</p>` : '<p class="abs ph">Abstract in arrivo.</p>'}
+      </div>
+      <div class="acts">
+        ${pdf ? `<a class="btn" href="${esc(pdf)}">Leggi la tesi (PDF)</a>` : '<span class="btn off">PDF non ancora disponibile</span>'}
+        ${code ? `<a class="btn ghost" href="${esc(code)}">Codice</a>` : ''}
+      </div>
+    </article>`;
+  }).join('') : '<p class="empty">Nessuna tesi completata da mostrare.</p>';
+}
+
+function renderContatti() {
+  const c = $('contact');
+  if (dati.email) {
+    c.innerHTML = 'Email: <a href="mailto:' + esc(dati.email) + '">' + esc(dati.email) + '</a>';
+  } else {
+    c.innerHTML = 'Contatti sulla <a href="' + esc(dati.paginaDocente) + '">pagina del docente</a>.';
+  }
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dati.aggiornato || '');
+  if (m) $('foot').textContent = 'Andrea Lanzi · Università degli Studi di Milano · Aggiornato il ' + m[3] + '/' + m[2] + '/' + m[1];
+}
+
+$('f-liv').addEventListener('change', (e) => { f.liv = e.target.value; renderAree(); renderProposte(); });
+$('f-q').addEventListener('input', (e) => { f.q = e.target.value; renderProposte(); });
+$('areas').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; f.area = b.dataset.a; renderAree(); renderProposte(); });
+
+fetch('tesi.json', {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+  dati = {email: '', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: [], completate: [], ...d};
+  dati.paginaDocente = safeUrl(dati.paginaDocente) || 'https://lanzi.di.unimi.it/';
+  if (!/^[^\s@<>"']+@[^\s@<>"']+$/.test(dati.email)) dati.email = '';
+  renderContatti(); renderAree(); renderProposte(); renderCompletate();
+}).catch(() => {
+  $('grid').innerHTML = '<p class="empty">Non è stato possibile caricare le proposte. Riprova più tardi.</p>';
+});
+}
+</script>
+</body>
+</html>
