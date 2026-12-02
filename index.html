@@ -40,6 +40,10 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18
 .nav a{text-decoration:none;border-bottom:2px solid var(--route);padding-bottom:2px}
 .chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.rs-f[aria-pressed=true]{background:var(--route);border-color:var(--route);color:#fff}
+.t-rs{color:var(--route)}
+.rq{font-style:italic;border-left:3px solid var(--route);padding-left:10px}
+.rnote{font-size:15px;color:var(--mut);max-width:75ch;margin:0 0 16px}
 .chip small{font-variant-numeric:tabular-nums;opacity:.75}
 .chip:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
@@ -97,8 +101,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
       <div class="sec-h"><h2 id="h-prop" data-i="navP"></h2><span class="count" id="n-prop"></span></div>
       <div class="tools">
         <select id="f-liv"><option value="" data-i="allLev"></option><option value="Triennale" data-i="Triennale"></option><option value="Magistrale" data-i="Magistrale"></option></select>
+        <button type="button" class="chip rs-f" id="f-rs" aria-pressed="false" data-i="rsOnly"></button>
         <input id="f-q" class="grow" type="search">
       </div>
+      <p class="rnote" data-i="rsNote"></p>
       <div class="areas" id="areas" role="group" style="margin:0 0 18px"></div>
       <div class="grid" id="grid"><p class="empty" data-i="loading"></p></div>
     </div>
@@ -132,6 +138,7 @@ const S = {
   level: 'Livello', search: 'Cerca per parola chiave…', searchL: 'Cerca tra le proposte', areaL: 'Area di ricerca', allAreas: 'Tutte le aree',
   loading: 'Caricamento delle proposte…', loadErr: 'Non è stato possibile caricare le proposte. Riprova più tardi.',
   nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte', nDone: (n) => n + ' tesi',
+  rsOnly: 'Solo tesi Research', rsNote: '<b>Research</b>: tesi magistrali orientate alla ricerca, con una domanda aperta e l\'obiettivo di pubblicare i risultati in un workshop o una conferenza internazionale. Indicate per chi pensa al dottorato.', rq: 'Domanda di ricerca',
   pre: 'Prerequisiti', interest: 'Mi interessa', contacts: 'Contatti', none: 'Nessuna proposta con questi filtri.',
   ay: 'A.A. ', absSoon: 'Abstract in arrivo.', pdf: 'Leggi la tesi (PDF)', noPdf: 'PDF non ancora disponibile', code: 'Codice', noDone: 'Nessuna tesi completata da mostrare.',
   email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',
@@ -145,6 +152,7 @@ const S = {
   level: 'Level', search: 'Search by keyword…', searchL: 'Search proposals', areaL: 'Research area', allAreas: 'All areas',
   loading: 'Loading proposals…', loadErr: 'The proposals could not be loaded. Please try again later.',
   nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals', nDone: (n) => n + (n === 1 ? ' thesis' : ' theses'),
+  rsOnly: 'Research theses only', rsNote: '<b>Research</b>: research-oriented master\'s theses with an open question and the goal of publishing the results at an international workshop or conference. A good fit if you are considering a PhD.', rq: 'Research question',
   pre: 'Prerequisites', interest: 'I\'m interested', contacts: 'Contact', none: 'No proposals match these filters.',
   ay: 'A.Y. ', absSoon: 'Abstract coming soon.', pdf: 'Read the thesis (PDF)', noPdf: 'PDF not yet available', code: 'Code', noDone: 'No completed theses to show.',
   email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',
@@ -153,9 +161,10 @@ const S = {
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('tesi-lang') || 'en';
 if (!S[lang]) lang = 'en';
 const L = () => S[lang];
-const tr = (o, k) => (lang === 'en' && o[k + '_en']) || o[{title: 'titolo', description: 'descrizione', prerequisites: 'prerequisiti', abstract: 'abstract'}[k]] || o[k + '_en'] || '';
+const tr = (o, k) => (lang === 'en' && o[k + '_en']) || o[{title: 'titolo', description: 'descrizione', prerequisites: 'prerequisiti', abstract: 'abstract', question: 'domanda'}[k]] || o[k + '_en'] || '';
 const lev = (v) => L()[v] || v || '';
-const f = {liv: '', area: '', q: ''};
+const f = {liv: '', area: '', rs: false, q: ''};
+const okRs = (p) => !f.rs || p.tipo === 'Research';
 let dati = null;
 
 function mailto(p) {
@@ -177,15 +186,16 @@ function renderStatic() {
 
 function renderProposte() {
   const q = f.q.trim().toLowerCase();
-  const list = dati.proposte.filter((p) => (!f.liv || p.livello === f.liv) && (!f.area || p.area === f.area)
-    && (!q || [p.titolo, p.title_en, p.descrizione, p.description_en, p.prerequisiti, p.prerequisites_en, p.area].join(' ').toLowerCase().includes(q)));
+  const list = dati.proposte.filter((p) => okRs(p) && (!f.liv || p.livello === f.liv) && (!f.area || p.area === f.area)
+    && (!q || [p.titolo, p.title_en, p.descrizione, p.description_en, p.prerequisiti, p.prerequisites_en, p.domanda, p.question_en, p.area, p.tipo].join(' ').toLowerCase().includes(q)));
   $('n-prop').textContent = L().nProp(list.length, dati.proposte.length);
   $('grid').innerHTML = list.length ? list.map((p) => {
-    const m = mailto(p), pre = tr(p, 'prerequisites');
+    const m = mailto(p), pre = tr(p, 'prerequisites'), rq = tr(p, 'question');
     const cta = m ? `<a class="btn" href="${esc(m)}">${L().interest}</a>` : `<a class="btn ghost" href="${esc(dati.paginaDocente)}">${L().contacts}</a>`;
     return `<article class="card">
-      <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}</div>
+      <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}${p.tipo === 'Research' ? '<span class="tag t-rs">Research</span>' : ''}</div>
       <h3>${esc(tr(p, 'title'))}</h3>
+      ${rq ? `<p class="rq" aria-label="${L().rq}">${esc(rq)}</p>` : ''}
       <p>${esc(tr(p, 'description'))}</p>
       ${pre ? `<p class="pre"><b>${L().pre}:</b> ${esc(pre)}</p>` : ''}
       ${cta}
@@ -194,7 +204,7 @@ function renderProposte() {
 }
 
 function renderAree() {
-  const n = (a) => dati.proposte.filter((p) => (!a || p.area === a) && (!f.liv || p.livello === f.liv)).length;
+  const n = (a) => dati.proposte.filter((p) => okRs(p) && (!a || p.area === a) && (!f.liv || p.livello === f.liv)).length;
   const presenti = AREE.filter((a) => dati.proposte.some((p) => p.area === a)).concat([...new Set(dati.proposte.map((p) => p.area))].filter((a) => !AREE.includes(a)));
   $('areas').innerHTML = [''].concat(presenti).map((a) => `<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${a === f.area}">${a ? esc(a) : L().allAreas}<small>${n(a)}</small></button>`).join('');
 }
@@ -235,6 +245,7 @@ document.querySelector('.lang').addEventListener('click', (e) => {
   lang = b.dataset.l; localStorage.setItem('tesi-lang', lang); renderAll();
 });
 $('f-liv').addEventListener('change', (e) => { f.liv = e.target.value; renderAree(); renderProposte(); });
+$('f-rs').addEventListener('click', (e) => { f.rs = !f.rs; e.currentTarget.setAttribute('aria-pressed', f.rs); renderAree(); renderProposte(); });
 $('f-q').addEventListener('input', (e) => { f.q = e.target.value; renderProposte(); });
 $('areas').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; f.area = b.dataset.a; renderAree(); renderProposte(); });
 
