@@ -25,8 +25,8 @@ a{color:inherit}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .top{background:var(--sea)}
-h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18ch}
-.lead{font-size:18px;max-width:62ch;margin:14px 0 0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18ch;margin:0 auto;text-align:center}
+.lead{font-size:18px;max-width:62ch;margin:14px auto 0;text-align:center;text-wrap:pretty}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px;padding:0;list-style:none;counter-reset:s}
 .how li{background:color-mix(in srgb,var(--bg) 75%,transparent);border-radius:14px;padding:14px 16px;font-size:15px;counter-increment:s}
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;margin-right:8px}
@@ -34,7 +34,7 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18
 .areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .lang{position:absolute;top:16px;right:max(5vw,16px);display:flex;gap:0;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
 .lang .chip{min-height:40px;padding:4px 16px;border:0;border-radius:0;font-weight:600}
-@media(max-width:700px){.lang{position:static;margin:0 0 18px;width:max-content}}
+@media(max-width:700px){.lang{position:static;margin:0 auto 18px;width:max-content}}
 .top{position:relative}
 .chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -64,7 +64,7 @@ select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card)
 .btn.off{border-style:dashed;color:var(--mut);border-color:var(--mut);background:transparent;cursor:default}
 .card .btn{align-self:flex-start;margin-top:auto}
 .empty{color:var(--mut);padding:18px 0}
-.contact{font-size:15px;color:var(--mut);margin-top:10px}
+.contact{font-size:15px;color:var(--mut);margin-top:14px;text-align:center}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
