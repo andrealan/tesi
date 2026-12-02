@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tesi con Andrea Lanzi</title>
-<meta name="description" content="Proposte di tesi triennali e magistrali in sicurezza dei sistemi e tesi completate.">
+<meta name="description" content="Bachelor's and master's thesis proposals in systems security, and completed theses / Proposte di tesi triennali e magistrali in sicurezza dei sistemi e tesi completate.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -33,8 +33,9 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18
 .how b{font-weight:600}
 .areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-weight:600}
-.lang{position:absolute;top:16px;right:max(5vw,16px);display:flex;gap:4px}
-.lang .chip{min-height:36px;padding:4px 12px}
+.lang{position:absolute;top:16px;right:max(5vw,16px);display:flex;gap:0;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
+.lang .chip{min-height:40px;padding:4px 16px;border:0;border-radius:0;font-weight:600}
+@media(max-width:700px){.lang{position:static;margin:0 0 18px;width:max-content}}
 .top{position:relative}
 .nav a{text-decoration:none;border-bottom:2px solid var(--route);padding-bottom:2px}
 .chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -76,7 +77,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 </head>
 <body>
 <header class="band top">
-  <div class="lang" role="group" aria-label="Lingua / Language"><button type="button" class="chip" data-l="it">IT</button><button type="button" class="chip" data-l="en">EN</button></div>
+  <div class="lang" role="group" aria-label="Language / Lingua"><button type="button" class="chip" data-l="en" lang="en">English</button><button type="button" class="chip" data-l="it" lang="it">Italiano</button></div>
   <div class="wrap">
     <h1 data-i="h1"></h1>
     <p class="lead" data-i="lead"></p>
@@ -133,7 +134,7 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte', nDone: (n) => n + ' tesi',
   pre: 'Prerequisiti', interest: 'Mi interessa', contacts: 'Contatti', none: 'Nessuna proposta con questi filtri.',
   ay: 'A.A. ', absSoon: 'Abstract in arrivo.', pdf: 'Leggi la tesi (PDF)', noPdf: 'PDF non ancora disponibile', code: 'Codice', noDone: 'Nessuna tesi completata da mostrare.',
-  email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ',
+  email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',
   subj: 'Tesi: ', body: (t, l) => 'Buongiorno professore,\n\nsono interessato/a alla proposta di tesi "' + t + '" (' + l + ').\n\nCorso di laurea:\nEsami pertinenti sostenuti:\n\nGrazie,\n'},
  en: {title: 'Theses with Andrea Lanzi', h1: 'Theses in systems security',
   lead: 'Bachelor\'s and master\'s thesis proposals supervised by Andrea Lanzi, Department of Computer Science, University of Milan. Topics: fuzzing, AI agent security, malware analysis (including machine learning) and embedded systems.',
@@ -146,11 +147,11 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals', nDone: (n) => n + (n === 1 ? ' thesis' : ' theses'),
   pre: 'Prerequisites', interest: 'I\'m interested', contacts: 'Contact', none: 'No proposals match these filters.',
   ay: 'A.Y. ', absSoon: 'Abstract coming soon.', pdf: 'Read the thesis (PDF)', noPdf: 'PDF not yet available', code: 'Code', noDone: 'No completed theses to show.',
-  email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ',
+  email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',
   subj: 'Thesis: ', body: (t, l) => 'Dear Professor Lanzi,\n\nI am interested in the thesis proposal "' + t + '" (' + l + ').\n\nDegree programme:\nRelevant exams passed:\n\nBest regards,\n'}
 };
-let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('tesi-lang') || ((navigator.language || '').startsWith('it') ? 'it' : 'en');
-if (!S[lang]) lang = 'it';
+let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('tesi-lang') || 'en';
+if (!S[lang]) lang = 'en';
 const L = () => S[lang];
 const tr = (o, k) => (lang === 'en' && o[k + '_en']) || o[{title: 'titolo', description: 'descrizione', prerequisites: 'prerequisiti', abstract: 'abstract'}[k]] || o[k + '_en'] || '';
 const lev = (v) => L()[v] || v || '';
@@ -221,7 +222,7 @@ function renderCompletate() {
 function renderContatti() {
   $('contact').innerHTML = dati.email ? L().email + '<a href="mailto:' + esc(dati.email) + '">' + esc(dati.email) + '</a>' : L().page(esc(dati.paginaDocente));
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dati.aggiornato || '');
-  $('foot').textContent = 'Andrea Lanzi · Università degli Studi di Milano' + (m ? ' · ' + L().upd + m[3] + '/' + m[2] + '/' + m[1] : '');
+  $('foot').textContent = 'Andrea Lanzi · ' + L().uni + (m ? ' · ' + L().upd + m[3] + '/' + m[2] + '/' + m[1] : '');
 }
 
 function renderAll() {
