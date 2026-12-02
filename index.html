@@ -40,6 +40,10 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance;max-width:18
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chip.rs-f[aria-pressed=true]{background:var(--route);border-color:var(--route);color:#fff}
 .t-rs{color:var(--route)}
+.card.disc{background:repeating-linear-gradient(135deg,var(--card) 0 14px,color-mix(in srgb,var(--line) 55%,var(--card)) 14px 28px)}
+.card.disc h3,.card.disc>p{opacity:.7}
+.t-di{color:var(--bg);background:var(--mut);border-color:var(--mut)}
+.disc-n{font-size:14px;font-weight:600;color:var(--mut)}
 .rq{font-style:italic;border-left:3px solid var(--route);padding-left:10px}
 .rnote{font-size:15px;color:var(--mut);max-width:75ch;margin:0 0 16px}
 .chip small{font-variant-numeric:tabular-nums;opacity:.75}
@@ -122,6 +126,7 @@ const S = {
   loading: 'Caricamento delle proposte…', loadErr: 'Non è stato possibile caricare le proposte. Riprova più tardi.',
   nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte',
   rsOnly: 'Solo tesi Research', rsNote: '<b>Research</b>: tesi magistrali orientate alla ricerca, con una domanda aperta e l\'obiettivo di pubblicare i risultati in un workshop o una conferenza internazionale. Indicate per chi pensa al dottorato.', rq: 'Domanda di ricerca',
+  disc: 'In discussione', discN: 'Già in discussione con uno studente: puoi comunque scrivermi.',
   pre: 'Prerequisiti', interest: 'Mi interessa', contacts: 'Contatti', none: 'Nessuna proposta con questi filtri.',
   email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',
   subj: 'Tesi: ', body: (t, l) => 'Buongiorno professore,\n\nsono interessato/a alla proposta di tesi "' + t + '" (' + l + ').\n\nCorso di laurea:\nEsami pertinenti sostenuti:\n\nGrazie,\n'},
@@ -135,6 +140,7 @@ const S = {
   loading: 'Loading proposals…', loadErr: 'The proposals could not be loaded. Please try again later.',
   nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals',
   rsOnly: 'Research theses only', rsNote: '<b>Research</b>: research-oriented master\'s theses with an open question and the goal of publishing the results at an international workshop or conference. A good fit if you are considering a PhD.', rq: 'Research question',
+  disc: 'Under discussion', discN: 'Already under discussion with a student: you can still contact me.',
   pre: 'Prerequisites', interest: 'I\'m interested', contacts: 'Contact', none: 'No proposals match these filters.',
   email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',
   subj: 'Thesis: ', body: (t, l) => 'Dear Professor Lanzi,\n\nI am interested in the thesis proposal "' + t + '" (' + l + ').\n\nDegree programme:\nRelevant exams passed:\n\nBest regards,\n'}
@@ -172,12 +178,14 @@ function renderProposte() {
   $('grid').innerHTML = list.length ? list.map((p) => {
     const m = mailto(p), pre = tr(p, 'prerequisites'), rq = tr(p, 'question');
     const cta = m ? `<a class="btn" href="${esc(m)}">${L().interest}</a>` : `<a class="btn ghost" href="${esc(dati.paginaDocente)}">${L().contacts}</a>`;
-    return `<article class="card">
-      <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}${p.tipo === 'Research' ? '<span class="tag t-rs">Research</span>' : ''}</div>
+    const di = p.stato === 'In discussione';
+    return `<article class="card${di ? ' disc' : ''}">
+      <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}${p.tipo === 'Research' ? '<span class="tag t-rs">Research</span>' : ''}${di ? `<span class="tag t-di">${L().disc}</span>` : ''}</div>
       <h3>${esc(tr(p, 'title'))}</h3>
       ${rq ? `<p class="rq" aria-label="${L().rq}">${esc(rq)}</p>` : ''}
       <p>${esc(tr(p, 'description'))}</p>
       ${pre ? `<p class="pre"><b>${L().pre}:</b> ${esc(pre)}</p>` : ''}
+      ${di ? `<p class="disc-n">${L().discN}</p>` : ''}
       ${cta}
     </article>`;
   }).join('') : `<p class="empty">${L().none}</p>`;
