@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Theses – Andrea Lanzi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: registro di lavoro calmo e preciso, da docente che segue molte tesi
+   IDEA: una carta topografica delle tesi: legenda in alto, territori (aree) e percorsi (stati)
+   PICTURE: l'elenco stesso delle tesi, con la legenda per stato/livello e le barre per area
+   COLOUR and TYPE: mare #bfe3ee, terra #fbfbf2, contorno #a8551b, inchiostro #13242e, percorso #d6127e; Overpass
+   LAYOUT: fascia titolo + legenda, barra filtri, schede in griglia; modulo in finestra */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4eef1);--mut:light-dark(#4f6470,#9fb4bd);
+--sea:light-dark(#bfe3ee,#12323f);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9e2dc,#24414e);
+--route:light-dark(#d6127e,#ff5fb0);--brown:light-dark(#a8551b,#e0965c);--ok:light-dark(#2f6f4f,#7fcfa3);--bad:light-dark(#b3261e,#ff8a80);--disc:light-dark(#1d6f8f,#6cc4e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--sea)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,46px);font-weight:800;text-wrap:balance}
+.lead{margin:8px 0 0;font-size:17px;color:var(--ink)}
+.lead b{font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.del{border-color:var(--bad);color:var(--bad)}
+.btn:focus-visible,.seg button:focus-visible,.card:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.legend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:28px}
+.panel{background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:14px;padding:16px 18px}
+.panel h2{font-size:14px;font-weight:600;color:var(--mut);margin-bottom:10px}
+table.mx{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx thead th{font-size:13px;font-weight:600;color:var(--mut)}
+.mx tbody tr:last-child td{border-bottom:0}
+.mx td.tot{font-weight:800}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+.d-ic{background:var(--route)}.d-da{background:var(--brown)}.d-co{background:var(--mut)}.d-di{background:var(--disc)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar .tr i{display:block;height:100%}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){.tools{position:sticky;top:0;z-index:2;background:var(--bg)}}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{font:inherit;font-size:15px;min-height:38px;padding:4px 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{font-variant-numeric:tabular-nums;opacity:.75;margin-left:4px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.grow{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;padding-block:18px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit;font:inherit}
+.card:hover{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.chip{border:1.5px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap;font-weight:600}
+.s-ic{color:var(--route)}.s-da{color:var(--brown)}.s-co{color:var(--mut)}.s-di{color:var(--disc)}
+.exp p{margin:0 0 10px;font-size:15px}.exp ol{margin:0 0 12px;padding-left:20px;font-size:15px}.exp textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace}
+.chip.lv{color:var(--mut);font-weight:400}
+.chip.rs{color:var(--route)}
+.rq{margin:0;font-size:14px;font-style:italic;border-left:3px solid var(--route);padding-left:10px}
+.card h3{font-size:18px;font-weight:600;text-wrap:pretty}
+.meta{font-size:14px;color:var(--mut)}
+.who{font-size:15px;font-weight:600}
+.desc{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.dates{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:auto}
+.state{padding:24px 0;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+.login{max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:8px 0 24px}
+.login h2{font-size:22px;font-weight:800;margin:0 0 10px}.login p,.login ol{font-size:15px;margin:0 0 12px}.login ol{padding-left:20px}
+.login .row{display:flex;flex-wrap:wrap;gap:10px}.login input{flex:1 1 260px}
+.sync{font-size:13px;color:var(--mut)}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(13,28,36,.45)}
+.dlg{padding:22px clamp(16px,3vw,28px)}
+.dlg h2{font-size:24px;font-weight:800;margin-bottom:16px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.wide{grid-column:1/-1}
+textarea{min-height:96px;resize:vertical}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+.acts .sp{flex:1}
+.err{color:var(--bad);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+.toast button{font:inherit;font-weight:600;background:transparent;color:var(--bg);border:1.5px solid var(--bg);border-radius:8px;min-height:36px;padding:2px 10px;cursor:pointer}
+@media(max-width:700px){.legend{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2em}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s,transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Bachelor's and master's theses</h1>
+        <p class="lead" id="lead">Private dashboard. Data are kept in the private repository andrealan/tesi-privato.</p>
+        <p class="sync" id="sync"></p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="seg" id="lang" role="group" aria-label="Thesis language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="it" aria-pressed="false">IT</button></div><button class="btn" id="ricarica" type="button" hidden>Reload</button><button class="btn" id="esporta" type="button" hidden>Publish to website</button><button class="btn pri" id="nuova" type="button" hidden>+ New thesis</button><button class="btn" id="esci" type="button" hidden>Sign out</button></div>
+    </div>
+    <div class="legend">
+      <section class="panel" aria-labelledby="h-mx">
+        <h2 id="h-mx">By status and level</h2>
+        <table class="mx">
+          <thead><tr><th>Status</th><th>Bachelor</th><th>Master</th><th>Not set</th><th>Total</th></tr></thead>
+          <tbody id="mx"></tbody>
+        </table>
+      </section>
+      <section class="panel" aria-labelledby="h-ar">
+        <h2 id="h-ar">By research area</h2>
+        <div class="bars" id="bars"></div>
+      </section>
+    </div>
+  </div>
+</header>
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <section class="login" id="login" hidden aria-labelledby="login-t">
+      <h2 id="login-t">Sign in with a GitHub token</h2>
+      <p>This page shows nothing without a token. Create one once, then paste it here: it is kept only in this browser.</p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (fine-grained token).</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>andrealan/tesi</b> and <b>andrealan/tesi-privato</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Then <b>Generate token</b> and copy it.</li>
+      </ol>
+      <form class="row" id="login-f"><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token" required><button class="btn pri" type="submit">Sign in</button></form>
+      <p class="err" id="login-err" hidden></p>
+    </section>
+    <div class="tools">
+      <div class="seg" id="seg" role="group" aria-label="Status">
+        <button type="button" data-s="" aria-pressed="true">All<small id="k-all"></small></button>
+        <button type="button" data-s="In corso" aria-pressed="false">In progress<small id="k-ic"></small></button>
+        <button type="button" data-s="In discussione" aria-pressed="false">Under discussion<small id="k-di"></small></button>
+        <button type="button" data-s="Da assegnare" aria-pressed="false">Available<small id="k-da"></small></button>
+        <button type="button" data-s="Completata" aria-pressed="false">Completed<small id="k-co"></small></button>
+      </div>
+      <select id="f-liv" aria-label="Level"><option value="*">All levels</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option><option value="">Level not set</option></select>
+      <select id="f-area" aria-label="Area"><option value="">All areas</option></select>
+      <select id="f-tipo" aria-label="Type"><option value="">All types</option><option value="Research">Research only</option><option value="-">Standard only</option></select>
+      <input id="f-q" class="grow" type="search" placeholder="Search title, student, description…" aria-label="Search">
+    </div>
+    <p class="state" id="state">Loading…</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <form class="dlg" id="form" method="dialog">
+    <h2 id="dlg-t">New thesis</h2>
+    <div class="form">
+      <label class="wide">Title (Italian)<input name="titolo" required></label>
+      <label class="wide">Title (English)<input name="title_en"></label>
+      <label>Level<select name="livello"><option value="">Not set</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option></select></label>
+      <label>Status<select name="stato"><option value="Da assegnare">Available</option><option value="In discussione">Under discussion</option><option value="In corso">In progress</option><option value="Completata">Completed</option></select></label>
+      <label>Type<select name="tipo"><option value="">Standard</option><option value="Research">Research (aims at publication)</option></select></label>
+      <label>Area<input name="area" list="aree" placeholder="e.g. Fuzzing"></label>
+      <label>Student<input name="studente" placeholder="Full name"></label>
+      <label>Start<input type="date" name="inizio"></label>
+      <label>Expected submission<input type="date" name="consegna"></label>
+      <label class="wide">Research question (Italian)<input name="domanda" placeholder="Only for research theses"></label>
+      <label class="wide">Research question (English)<input name="question_en"></label>
+      <label class="wide">Description (Italian)<textarea name="descrizione"></textarea></label>
+      <label class="wide">Description (English)<textarea name="description_en"></textarea></label>
+      <label class="wide">Prerequisites (Italian)<input name="prerequisiti"></label>
+      <label class="wide">Prerequisites (English)<input name="prerequisites_en"></label>
+      <label class="wide">Notes (prerequisites, progress, meetings, co-supervisor…)<textarea name="note"></textarea></label>
+      <div class="acts">
+        <button class="btn pri" type="submit" id="salva">Save</button>
+        <button class="btn" type="button" id="annulla">Cancel</button>
+        <span class="sp"></span>
+        <button class="btn del" type="button" id="elimina" hidden>Delete</button>
+        <button class="btn del" type="button" id="conferma" hidden>Confirm delete</button>
+      </div>
+      <p class="err wide" id="err" hidden></p>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-exp" aria-labelledby="exp-t">
+  <div class="dlg exp">
+    <h2 id="exp-t">Publish to the website</h2>
+    <p id="exp-sum"></p>
+    <p class="note">Only available and under-discussion proposals are published to andrealan/tesi: no students, notes or dates. The site updates within a couple of minutes.</p>
+    <p id="exp-st" role="status"></p>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn pri" type="button" id="exp-go">Publish now</button>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="exp-x">Close</button>
+    </div>
+  </div>
+</dialog>
+<datalist id="aree"></datalist>
+<div class="toast" id="toast" hidden><span id="toast-t"></span><button type="button" id="toast-b">Undo</button></div>
+
+<script>
+{
+const COL = 'tesi';
+const STATI = ['In corso', 'In discussione', 'Da assegnare', 'Completata'];
+const CLS = {'In corso': 'ic', 'In discussione': 'di', 'Da assegnare': 'da', 'Completata': 'co'};
+const CAMPI = ['titolo', 'title_en', 'livello', 'stato', 'tipo', 'area', 'studente', 'inizio', 'consegna', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'note'];
+const Q = (t) => (lang === 'en' && t.question_en) ? t.question_en : (t.domanda || t.question_en || '');
+const SL = {'In corso': 'In progress', 'In discussione': 'Under discussion', 'Da assegnare': 'Available', 'Completata': 'Completed'};
+const LL = {'Triennale': 'Bachelor', 'Magistrale': 'Master'};
+let lang = 'en';
+try { lang = localStorage.getItem('tesi-lang') || 'en'; } catch (e) {}
+const T = (t) => (lang === 'en' && t.title_en) ? t.title_en : (t.titolo || t.title_en || '');
+const D = (t) => (lang === 'en' && t.description_en) ? t.description_en : (t.descrizione || t.description_en || '');
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const oggi = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fd = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+const areaMain = (a) => String(a || '').split('/')[0].trim() || 'No area';
+const str = (v) => (v == null ? '' : String(v));
+
+let rows = [], loaded = false, db = true, editId = null, lastDeleted = null, toastTimer = 0;
+const f = {s: '', liv: '*', area: '', tipo: '', q: ''};
+try { Object.assign(f, JSON.parse(localStorage.getItem('tesi-filtri') || '{}')); } catch (e) {}
+const saveF = () => { try { localStorage.setItem('tesi-filtri', JSON.stringify(f)); } catch (e) {} };
+
+function filtered() {
+  const q = f.q.trim().toLowerCase();
+  return rows.filter((t) => (!f.s || t.stato === f.s) && (f.liv === '*' || str(t.livello) === f.liv) && (!f.area || areaMain(t.area) === f.area)
+    && (!f.tipo || (f.tipo === 'Research' ? t.tipo === 'Research' : t.tipo !== 'Research'))
+    && (!q || [t.titolo, t.title_en, t.studente, t.area, t.domanda, t.question_en, t.descrizione, t.description_en, t.note, t.tipo].map(str).join(' ').toLowerCase().includes(q)));
+}
+function sorted(list) {
+  const ord = {'In corso': 0, 'In discussione': 1, 'Da assegnare': 2, 'Completata': 3};
+  return list.slice().sort((a, b) => (ord[a.stato] ?? 9) - (ord[b.stato] ?? 9)
+    || str(a.consegna || '9999').localeCompare(str(b.consegna || '9999'))
+    || str(a.livello).localeCompare(str(b.livello))
+    || str(a.studente || T(a)).localeCompare(str(b.studente || T(b)), 'it'));
+}
+const count = (s, l) => rows.filter((t) => t.stato === s && (l === undefined || str(t.livello) === l)).length;
+
+function renderSummary() {
+  const n = {ic: count('In corso'), di: count('In discussione'), da: count('Da assegnare'), co: count('Completata')};
+  if (loaded) {
+    const next = rows.filter((t) => t.stato === 'In corso' && t.consegna && str(t.consegna) >= oggi()).sort((a, b) => str(a.consegna).localeCompare(str(b.consegna)))[0];
+    $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals available` + (n.di ? `, <b>${n.di}</b> under discussion` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
+      + (next ? ` Next submission: <b>${esc(fd(next.consegna))}</b> (${esc(next.studente || T(next))}).` : '');
+  }
+  $('mx').innerHTML = STATI.map((s) => `<tr><td><span class="dot d-${CLS[s]}"></span>${SL[s]}</td>`
+    + ['Triennale', 'Magistrale', ''].map((l) => `<td>${count(s, l)}</td>`).join('') + `<td class="tot">${count(s)}</td></tr>`).join('');
+  const areas = {};
+  rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, di: 0, da: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
+  const list = Object.entries(areas).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it'));
+  const max = Math.max(1, ...list.map((e) => e[1].n));
+  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} available, ${v.co} completed"><span class="nm">${esc(a)}</span>`
+    + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'di', 'da', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
+    + `<span class="n">${v.n}</span></div>`).join('') : '<p class="note">No theses yet.</p>';
+  $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-di').textContent = n.di; $('k-da').textContent = n.da; $('k-co').textContent = n.co;
+  const sel = $('f-area'), cur = f.area;
+  sel.innerHTML = '<option value="">All areas</option>' + list.map(([a]) => `<option>${esc(a)}</option>`).join('');
+  sel.value = list.some(([a]) => a === cur) ? cur : '';
+  $('aree').innerHTML = [...new Set(rows.map((t) => str(t.area)).filter(Boolean))].sort().map((a) => `<option value="${esc(a)}">`).join('');
+}
+
+function renderList() {
+  const list = sorted(filtered());
+  $('grid').innerHTML = list.map((t) => {
+    const c = CLS[t.stato] || 'co';
+    return `<button type="button" class="card" data-id="${esc(t.id)}">
+      <span class="chips"><span class="chip s-${c}">${esc(SL[t.stato] || t.stato || '—')}</span><span class="chip lv">${esc(LL[t.livello] || t.livello || 'Level not set')}</span>${t.tipo === 'Research' ? '<span class="chip rs">Research</span>' : ''}</span>
+      <h3>${esc(T(t) || '(untitled)')}</h3>
+      ${t.studente ? `<span class="who">${esc(t.studente)}</span>` : ''}
+      ${t.area ? `<span class="meta">${esc(t.area)}</span>` : ''}
+      ${Q(t) ? `<p class="rq">${esc(Q(t))}</p>` : ''}
+      ${D(t) ? `<p class="desc">${esc(D(t))}</p>` : ''}
+      ${(t.inizio || t.consegna) ? `<span class="dates">${t.inizio ? 'Start ' + esc(fd(t.inizio)) : ''}${t.inizio && t.consegna ? ' · ' : ''}${t.consegna ? 'Due ' + esc(fd(t.consegna)) : ''}</span>` : ''}
+    </button>`;
+  }).join('');
+  const st = $('state');
+  if (!loaded) return;
+  st.hidden = list.length > 0;
+  st.textContent = rows.length ? 'No theses match these filters.' : 'No theses yet: use “+ New thesis” to add the first one.';
+}
+function render() { renderSummary(); renderList(); }
+
+function syncControls() {
+  document.querySelectorAll('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+  document.querySelectorAll('#seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === f.s)));
+  $('f-liv').value = f.liv; $('f-tipo').value = f.tipo; $('f-q').value = f.q;
+}
+$('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; f.s = b.dataset.s; saveF(); syncControls(); renderList(); });
+$('lang').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; try { localStorage.setItem('tesi-lang', lang); } catch (err) {} syncControls(); renderList(); });
+$('f-liv').addEventListener('change', (e) => { f.liv = e.target.value; saveF(); renderList(); });
+$('f-area').addEventListener('change', (e) => { f.area = e.target.value; saveF(); renderList(); });
+$('f-tipo').addEventListener('change', (e) => { f.tipo = e.target.value; saveF(); renderList(); });
+$('f-q').addEventListener('input', (e) => { f.q = e.target.value; saveF(); renderList(); });
+$('grid').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) apri(rows.find((t) => t.id === c.dataset.id)); });
+
+const form = $('form'), dlg = $('dlg');
+function showErr(msg) { $('err').hidden = !msg; $('err').textContent = msg || ''; }
+function apri(t) {
+  editId = t ? t.id : null;
+  CAMPI.forEach((k) => { form.elements[k].value = t ? str(t[k]) : (k === 'stato' ? 'Da assegnare' : ''); });
+  $('dlg-t').textContent = t ? 'Edit thesis' : 'New thesis';
+  $('elimina').hidden = !t; $('conferma').hidden = true; showErr('');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  form.elements.titolo.focus();
+}
+function chiudi() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); editId = null; }
+$('nuova').addEventListener('click', () => apri(null));
+$('annulla').addEventListener('click', chiudi);
+$('elimina').addEventListener('click', () => { $('elimina').hidden = true; $('conferma').hidden = false; $('conferma').focus(); });
+
+function errText(e) {
+  const st = e && e.status;
+  if (st === 401) return 'Not saved: the token is not valid any more. Sign out and sign in with a new one.';
+  if (st === 403 || st === 404) return 'Not saved: the token cannot write to andrealan/tesi-privato (check its repositories and Contents: Read and write).';
+  if (st === 409 || st === 422) return 'Not saved: the data changed elsewhere. Press Reload and try again.';
+  return 'Not saved: GitHub could not be reached. Please try again.';
+}
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const row = {};
+  CAMPI.forEach((k) => { row[k] = str(form.elements[k].value).trim(); });
+  if (!row.titolo) { showErr('The Italian title is required (copy the English one if there is no Italian version).'); return; }
+  row.aggiornato = new Date().toISOString();
+  $('salva').disabled = true;
+  try {
+    const id = editId || newId();
+    await commit((rs) => upsert(rs, id, row), (editId ? 'Update: ' : 'Add: ') + (row.studente ? row.studente + ' – ' : '') + row.titolo);
+    chiudi();
+  } catch (err) { showErr(errText(err)); }
+  $('salva').disabled = false;
+});
+$('conferma').addEventListener('click', async () => {
+  const id = editId, old = rows.find((t) => t.id === id);
+  if (!id) return;
+  try {
+    await commit((rs) => rs.filter((t) => t.id !== id), 'Delete: ' + (old ? (old.studente ? old.studente + ' – ' : '') + old.titolo : id));
+    chiudi();
+    lastDeleted = old ? {id, data: Object.fromEntries(Object.entries(old).filter(([k]) => k !== 'id'))} : null;
+    toast('Thesis deleted.', !!lastDeleted);
+  } catch (err) { showErr(errText(err)); }
+});
+function toast(msg, undo) {
+  $('toast-t').textContent = msg; $('toast-b').hidden = !undo; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; lastDeleted = null; }, 8000);
+}
+$('toast-b').addEventListener('click', async () => {
+  const d = lastDeleted; $('toast').hidden = true; lastDeleted = null;
+  if (!d) return;
+  try { await commit((rs) => upsert(rs, d.id, d.data), 'Restore: ' + (d.data.titolo || d.id)); } catch (err) { toast(errText(err), false); }
+});
+
+const AREE_ORD = ['AI-agentic security', 'Fuzzing', 'ML malware analysis', 'Malware analysis', 'Embedded security'];
+function exportJson() {
+  const pub = rows.filter((t) => t.stato === 'Da assegnare' || t.stato === 'In discussione').map((t) => {
+    const o = {id: t.id};
+    if (t.stato === 'In discussione') o.stato = 'In discussione';
+    if (t.tipo === 'Research') o.tipo = 'Research';
+    o.livello = str(t.livello); o.area = areaMain(t.area) === 'No area' ? '' : areaMain(t.area);
+    ['titolo', 'title_en', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en'].forEach((k) => { const v = str(t[k]).trim(); if (v) o[k] = v; });
+    return o;
+  }).sort((a, b) => ((a.tipo === 'Research') - (b.tipo === 'Research'))
+    || ((AREE_ORD.indexOf(a.area) + 1 || 99) - (AREE_ORD.indexOf(b.area) + 1 || 99)) || a.id.localeCompare(b.id));
+  return {json: JSON.stringify({aggiornato: oggi(), email: 'andrea.lanzi@unimi.it', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: pub}, null, 1) + '\n', n: pub.length, di: pub.filter((p) => p.stato).length};
+}
+const GH = {owner: 'andrealan', priv: 'tesi-privato', pub: 'tesi', file: 'tesi.json'};
+let token = '', sha = '';
+try { token = localStorage.getItem('tesi-gh-token') || ''; } catch (e) {}
+const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const upsert = (rs, id, data) => { const o = Object.assign({}, data, {id}); const i = rs.findIndex((t) => t.id === id); if (i >= 0) rs[i] = o; else rs.push(o); return rs; };
+const b64enc = (s) => { const b = new TextEncoder().encode(s); let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
+const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+async function gh(repo, method, body) {
+  const r = await fetch(`https://api.github.com/repos/${GH.owner}/${repo}/contents/${GH.file}`, {
+    method, cache: 'no-store',
+    headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
+    body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const serialize = (rs) => JSON.stringify({tesi: rs.slice().sort((a, b) => str(a.id).localeCompare(str(b.id)))}, null, 1) + '\n';
+async function loadPriv() {
+  const f = await gh(GH.priv, 'GET');
+  const data = JSON.parse(b64dec(f.content));
+  return {rows: Array.isArray(data.tesi) ? data.tesi.filter((t) => t && typeof t === 'object' && t.id) : [], sha: f.sha};
+}
+function stamp(msg) { $('sync').textContent = msg + ' ' + new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'}) + '.'; }
+async function commit(mutate, message) {
+  const next = mutate(rows.map((t) => Object.assign({}, t)));
+  const res = await gh(GH.priv, 'PUT', {message, content: b64enc(serialize(next)), sha, branch: 'main'});
+  sha = res.content.sha; rows = next; render(); stamp('Saved to GitHub at');
+}
+async function reload() {
+  $('state').hidden = false; $('state').textContent = 'Loading…';
+  try {
+    const d = await loadPriv();
+    rows = d.rows; sha = d.sha; loaded = true; render(); stamp('Loaded from GitHub at');
+    return true;
+  } catch (e) {
+    loaded = false; rows = []; render();
+    $('state').hidden = false;
+    $('state').textContent = e.status === 401 ? 'The token is not valid any more: sign out and sign in with a new one.'
+      : (e.status === 403 || e.status === 404) ? 'The token cannot read andrealan/tesi-privato: check that it includes this repository with Contents access.'
+      : 'GitHub could not be reached. Press Reload to try again.';
+    return false;
+  }
+}
+function showApp(on) {
+  $('login').hidden = on;
+  ['ricarica', 'esporta', 'nuova', 'esci'].forEach((k) => { $(k).hidden = !on; });
+  document.querySelector('.tools').hidden = !on;
+  if (!on) { rows = []; loaded = false; render(); $('state').hidden = true; $('sync').textContent = ''; }
+}
+$('login-f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  token = $('tok').value.trim(); $('login-err').hidden = true;
+  if (!token) return;
+  showApp(true);
+  if (await reload()) { try { localStorage.setItem('tesi-gh-token', token); } catch (err) {} $('tok').value = ''; }
+  else { let msg = $('state').textContent; if (msg.startsWith('The token is not valid')) msg = 'GitHub did not accept this token: check that you copied all of it.'; showApp(false); token = ''; $('login-err').hidden = false; $('login-err').textContent = msg; }
+});
+$('esci').addEventListener('click', () => { token = ''; try { localStorage.removeItem('tesi-gh-token'); } catch (e) {} showApp(false); });
+$('ricarica').addEventListener('click', reload);
+let pubJson = '';
+$('esporta').addEventListener('click', () => {
+  const e = exportJson(); pubJson = e.json;
+  $('exp-sum').textContent = `${e.n} proposals will be published` + (e.di ? `, ${e.di} of them shown as under discussion.` : '.');
+  $('exp-st').textContent = ''; $('exp-go').disabled = false;
+  const d = $('dlg-exp'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+});
+$('exp-go').addEventListener('click', async () => {
+  const st = $('exp-st'); $('exp-go').disabled = true; st.textContent = 'Publishing…';
+  try {
+    const cur = await gh(GH.pub, 'GET');
+    let same = false;
+    try { same = JSON.stringify(JSON.parse(b64dec(cur.content)).proposte) === JSON.stringify(JSON.parse(pubJson).proposte); } catch (e) {}
+    if (same) { st.textContent = 'The website already shows these proposals: nothing to publish.'; return; }
+    await gh(GH.pub, 'PUT', {message: 'Update proposals from the dashboard', content: b64enc(pubJson), sha: cur.sha, branch: 'main'});
+    st.textContent = 'Published. The website updates within a couple of minutes.';
+  } catch (e) {
+    st.textContent = (e.status === 403 || e.status === 404) ? 'Not published: the token cannot write to andrealan/tesi (add that repository to the token).'
+      : e.status === 409 ? 'Not published: the website changed in the meantime. Try again.' : 'Not published: GitHub could not be reached. Try again.';
+    $('exp-go').disabled = false;
+  }
+});
+$('exp-x').addEventListener('click', () => { const d = $('dlg-exp'); if (d.close) d.close(); else d.removeAttribute('open'); });
+
+syncControls();
+render();
+if (token) { showApp(true); reload(); } else showApp(false);
+}
+</script>
+</body>
+</html>
