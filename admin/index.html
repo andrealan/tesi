@@ -86,9 +86,17 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .meta{font-size:14px;color:var(--mut)}
 .who{font-size:15px;font-weight:600}
 .desc{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files button,.pdfl button{font:inherit;font-size:13px;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;min-height:30px;padding:2px 9px;cursor:pointer}
+.files button:hover,.pdfl button:hover{border-color:var(--ink)}
+.files button:disabled{opacity:.5;cursor:wait}
+.pdfl{display:flex;flex-direction:column;gap:6px}
+.pdfl div{display:flex;gap:8px;align-items:center}
+.pdfl .gone{text-decoration:line-through;opacity:.6}
 .dates{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:auto}
 .state{padding:24px 0;color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
+.pdfw{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
 .login{max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:8px 0 24px}
 .login h2{font-size:22px;font-weight:800;margin:0 0 10px}.login p,.login ol{font-size:15px;margin:0 0 12px}.login ol{padding-left:20px}
 .login .row{display:flex;flex-wrap:wrap;gap:10px}.login input{flex:1 1 260px}
@@ -194,6 +202,7 @@ textarea{min-height:96px;resize:vertical}
       <label class="wide">Hardware and licences (Italian)<input name="vincoli"></label>
       <label class="wide">Hardware and licences (English)<input name="constraints_en"></label>
       <label class="wide">Notes (prerequisites, progress, meetings, co-supervisor…)<textarea name="note"></textarea></label>
+      <div class="wide pdfw"><span class="lab">PDF files (private: stored only in andrealan/tesi-privato)</span><div class="pdfl" id="pdfl"></div><input type="file" id="pdf-in" accept="application/pdf,.pdf" multiple></div>
       <div class="acts">
         <button class="btn pri" type="submit" id="salva">Save</button>
         <button class="btn" type="button" id="annulla">Cancel</button>
@@ -321,6 +330,7 @@ function renderList() {
       ${t.area ? `<span class="meta">${esc(t.area)}</span>` : ''}
       ${Q(t) ? `<p class="rq">${esc(Q(t))}</p>` : ''}
       ${D(t) ? `<p class="desc">${esc(D(t))}</p>` : ''}
+      ${pdfs(t).length ? `<div class="files">${pdfs(t).map((p, i) => `<button type="button" data-pdf="${i}" title="Open ${esc(p.nome)}">PDF · ${esc(p.nome)}</button>`).join('')}</div>` : ''}
       ${(t.inizio || t.consegna) ? `<span class="dates">${t.inizio ? 'Start ' + esc(fd(t.inizio)) : ''}${t.inizio && t.consegna ? ' · ' : ''}${t.consegna ? 'Due ' + esc(fd(t.consegna)) : ''}</span>` : ''}
       ${(QA[t.stato] || []).length ? `<div class="qa">${QA[t.stato].map(([a, l]) => `<button type="button" data-act="${a}">${l}</button>`).join('')}</div>` : ''}
     </div>`;
@@ -346,6 +356,8 @@ $('f-q').addEventListener('input', (e) => { f.q = e.target.value; saveF(); rende
 $('grid').addEventListener('click', (e) => {
   const c = e.target.closest('.card'); if (!c) return;
   const t = rows.find((r) => r.id === c.dataset.id); if (!t) return;
+  const pb = e.target.closest('.files button');
+  if (pb) { openPdf(pdfs(t)[+pb.dataset.pdf], pb); return; }
   const b = e.target.closest('.qa button');
   if (b) quick(t, b.dataset.act, b); else apri(t);
 });
@@ -357,6 +369,7 @@ function apri(t) {
   CAMPI.forEach((k) => { form.elements[k].value = t ? str(t[k]) : (k === 'stato' ? 'Da assegnare' : ''); });
   $('dlg-t').textContent = t ? 'Edit thesis' : 'New thesis';
   $('elimina').hidden = !t; $('conferma').hidden = true; showErr('');
+  pdfEdit = pdfs(t).map((p) => Object.assign({}, p)); $('pdf-in').value = ''; renderPdfl();
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   form.elements.titolo.focus();
 }
@@ -381,10 +394,22 @@ form.addEventListener('submit', async (e) => {
   $('salva').disabled = true;
   try {
     const id = editId || newId();
+    const prev = rows.find((t) => t.id === id) || {};
+    Object.keys(prev).forEach((k) => { if (!CAMPI.includes(k) && k !== 'id' && !(k in row)) row[k] = prev[k]; });
+    const keep = [];
+    for (const p of pdfEdit) { if (p.del) await ghFile(p.file, 'DELETE', 'Remove PDF ' + p.file).catch((er) => { if (er.status !== 404) throw er; }); else keep.push({nome: p.nome, file: p.file}); }
+    for (const fl of $('pdf-in').files) {
+      if (fl.size > 50e6) throw Object.assign(new Error('big'), {big: fl.name});
+      const nome = fl.name.replace(/\.pdf$/i, '');
+      const file = 'pdf/' + id + '-' + (nome.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'file') + '.pdf';
+      await ghFile(file, 'PUT', 'Add PDF ' + file, await fileB64(fl));
+      if (!keep.some((k) => k.file === file)) keep.push({nome, file});
+    }
+    if (keep.length) row.pdf = keep; else delete row.pdf;
     await commit((rs) => upsert(rs, id, row), (editId ? 'Update: ' : 'Add: ') + (row.studente ? row.studente + ' – ' : '') + row.titolo);
     chiudi();
     toast('Saved.' + await autoPublish(), false);
-  } catch (err) { showErr(errText(err)); }
+  } catch (err) { showErr(err.big ? err.big + ' is larger than 50 MB: not uploaded.' : errText(err)); }
   $('salva').disabled = false;
 });
 $('conferma').addEventListener('click', async () => {
@@ -476,6 +501,42 @@ async function gh(repo, method, body) {
   if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
   return r.json();
 }
+// PDFs live in the private repository only (pdf/<id>-<name>.pdf) and are listed in the thesis' "pdf" field.
+let pdfEdit = [];
+const pdfs = (t) => (t && Array.isArray(t.pdf) ? t.pdf.filter((p) => p && /^pdf\/[\w.-]+\.pdf$/.test(p.file)) : []);
+async function ghFile(path, method, message, content) {
+  const url = `https://api.github.com/repos/${GH.owner}/${GH.priv}/contents/${path}`;
+  const hd = {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
+  let fsha;
+  const g = await fetch(url, {headers: hd, cache: 'no-store'});
+  if (g.ok) fsha = (await g.json()).sha; else if (g.status !== 404) throw Object.assign(new Error('GitHub ' + g.status), {status: g.status});
+  if (method === 'DELETE' && !fsha) return;
+  const r = await fetch(url, {method, headers: hd, body: JSON.stringify(Object.assign({message, branch: 'main'}, content ? {content} : {}, fsha ? {sha: fsha} : {}))});
+  if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
+}
+const fileB64 = (fl) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(fl); });
+async function openPdf(p, btn) {
+  if (!p) return;
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<p style="font-family:sans-serif">Loading ' + esc(p.nome) + '…</p>');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.priv}/contents/${p.file}`, {cache: 'no-store', headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github.raw', 'X-GitHub-Api-Version': '2022-11-28'}});
+    if (!r.ok) throw Object.assign(new Error('GitHub ' + r.status), {status: r.status});
+    const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'application/pdf'}));
+    if (w) w.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = p.file.split('/').pop(); a.click(); }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) { if (w) w.close(); toast(e.status === 404 ? 'PDF not found in the repository.' : 'Could not open the PDF: GitHub did not answer.', false); }
+  if (btn) btn.disabled = false;
+}
+function renderPdfl() {
+  $('pdfl').innerHTML = pdfEdit.length ? pdfEdit.map((p, i) => `<div><button type="button" data-o="${i}" class="${p.del ? 'gone' : ''}">PDF · ${esc(p.nome)}</button><button type="button" data-x="${i}">${p.del ? 'Keep' : 'Remove'}</button></div>`).join('') : '<span class="note">No PDF yet.</span>';
+}
+$('pdfl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.x) { const p = pdfEdit[+b.dataset.x]; p.del = !p.del; renderPdfl(); }
+  else openPdf(pdfEdit[+b.dataset.o]);
+});
 const serialize = (rs) => JSON.stringify({tesi: rs.slice().sort((a, b) => str(a.id).localeCompare(str(b.id)))}, null, 1) + '\n';
 async function loadPriv() {
   const f = await gh(GH.priv, 'GET');
