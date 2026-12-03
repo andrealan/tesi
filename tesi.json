@@ -225,6 +225,45 @@
    "constraints_en": "No hardware for the analysis; a cheap board supported by embedded Rust (Raspberry Pi Pico, STM32 Nucleo or nRF52840 DK) or QEMU to confirm bugs. Open-source tools (cargo-geiger, Miri, probe-rs, RustSec); crates.io data from the public dump."
   },
   {
+   "id": "k01",
+   "livello": "Triennale",
+   "area": "Operating systems",
+   "titolo": "Punti ciechi del monitoraggio eBPF: io_uring e le interfacce alternative del kernel",
+   "title_en": "Blind spots in eBPF monitoring: io_uring and alternative kernel interfaces",
+   "descrizione": "Il monitoraggio di sicurezza su Linux si basa su eBPF: strumenti come Falco, Tetragon e Tracee tracciano soprattutto le system call. Il kernel però offre altre strade per fare le stesse cose: con io_uring si leggono file e si aprono connessioni senza le system call corrispondenti (lo ha mostrato nel 2025 il prototipo di rootkit Curing), e ci sono anche process_vm_writev, memfd e ptrace. La tesi costruisce una suite di comportamenti d'attacco, ognuno in più varianti, e misura cosa vedono questi strumenti. Propone poi regole agganciate agli hook LSM e ne misura efficacia e overhead.",
+   "description_en": "Security monitoring on Linux relies on eBPF: tools such as Falco, Tetragon and Tracee mostly trace system calls. The kernel, however, offers other ways to do the same things: with io_uring one can read files and open connections without the corresponding system calls (as the Curing rootkit prototype showed in 2025), and there are also process_vm_writev, memfd and ptrace. The thesis builds a suite of attack behaviours, each in several variants, and measures what these tools see. It then proposes rules attached to LSM hooks and measures their effectiveness and overhead.",
+   "prerequisiti": "Linux, C, sistemi operativi; eBPF è un vantaggio.",
+   "prerequisites_en": "Linux, C, operating systems; eBPF is a plus.",
+   "vincoli": "Nessun hardware: VM Linux con kernel 6.x e BTF attivo. Falco, Tetragon e Tracee sono Apache-2.0; il codice eBPF scritto nella tesi va rilasciato GPL-2.0, perché usa helper del kernel riservati al GPL.",
+   "constraints_en": "No hardware: Linux VMs with a 6.x kernel and BTF enabled. Falco, Tetragon and Tracee are Apache-2.0; eBPF code written for the thesis must be released under GPL-2.0, since it uses GPL-only kernel helpers."
+  },
+  {
+   "id": "v01",
+   "livello": "Magistrale",
+   "area": "Operating systems",
+   "titolo": "Fuzzing dei dispositivi virtuali: hypervisor in C e in Rust a confronto",
+   "title_en": "Fuzzing virtual devices: C and Rust hypervisors compared",
+   "descrizione": "I dispositivi virtuali (rete, disco, code virtio) sono la parte più attaccata di un hypervisor: un bug sfruttato da un guest malevolo permette di uscire dalla VM e di eseguire codice sull'host. Accanto a QEMU, scritto in C, si sono diffusi VMM in Rust come Firecracker, Cloud Hypervisor e crosvm. La tesi fa fuzzing degli stessi dispositivi virtio su QEMU e su un VMM in Rust, partendo da strumenti esistenti (ViDeZZo, HyperPill), con un oracolo differenziale che confronta le risposte. Misura quali classi di bug restano in Rust: panic, bug logici, codice unsafe, violazioni dello standard virtio.",
+   "description_en": "Virtual devices (network, disk, virtio queues) are the most attacked part of a hypervisor: a bug exploited by a malicious guest lets it escape the VM and run code on the host. Alongside QEMU, written in C, Rust VMMs such as Firecracker, Cloud Hypervisor and crosvm have spread. The thesis fuzzes the same virtio devices on QEMU and on a Rust VMM, starting from existing tools (ViDeZZo, HyperPill), with a differential oracle that compares their responses. It measures which bug classes remain in Rust: panics, logic bugs, unsafe code, violations of the virtio standard.",
+   "prerequisiti": "C, Rust di base, sistemi operativi, basi di virtualizzazione.",
+   "prerequisites_en": "C, basic Rust, operating systems, virtualisation basics.",
+   "vincoli": "Macchina fisica con CPU Intel (VT-x/EPT) e virtualizzazione annidata; Nyx e HyperPill richiedono anche Intel PT, quindi niente AMD né VM cloud. Server da 16+ core e 64 GB di RAM. QEMU è GPL-2.0; Firecracker e Cloud Hypervisor sono Apache-2.0, crosvm BSD-3.",
+   "constraints_en": "Physical machine with an Intel CPU (VT-x/EPT) and nested virtualisation; Nyx and HyperPill also need Intel PT, so no AMD and no cloud VMs. Server with 16+ cores and 64 GB RAM. QEMU is GPL-2.0; Firecracker and Cloud Hypervisor are Apache-2.0, crosvm BSD-3."
+  },
+  {
+   "id": "v02",
+   "livello": "Triennale",
+   "area": "Operating systems",
+   "titolo": "Quanto si vede una sandbox? Trasparenza degli hypervisor contro il malware evasivo",
+   "title_en": "How visible is a sandbox? Hypervisor transparency against evasive malware",
+   "descrizione": "Molti malware controllano se sono in una macchina virtuale (bit hypervisor di CPUID, dispositivi e chiavi di registro tipici, timing delle VM exit, poca RAM, nessuna attività dell'utente) e in quel caso non fanno nulla, così le sandbox li classificano come innocui. La tesi misura quanto sono riconoscibili VMware, VirtualBox, KVM/QEMU e DRAKVUF su Xen, che analizza dall'hypervisor senza agenti nel guest, prima e dopo l'hardening. Usa gli strumenti di test al-khaser e pafish e 10–20 campioni evasivi reali. Ne ricava una tabella ambienti × tecniche e raccomandazioni pratiche.",
+   "description_en": "Much malware checks whether it is running in a virtual machine (CPUID hypervisor bit, typical devices and registry keys, VM-exit timing, little RAM, no user activity) and if so does nothing, so sandboxes classify it as harmless. The thesis measures how recognisable VMware, VirtualBox, KVM/QEMU and DRAKVUF on Xen are, the latter analysing from the hypervisor without agents in the guest, before and after hardening. It uses the al-khaser and pafish test tools and 10–20 real evasive samples. The result is an environments × techniques table with practical recommendations.",
+   "prerequisiti": "Sistemi operativi, Linux, basi di virtualizzazione; un po' di Windows.",
+   "prerequisites_en": "Operating systems, Linux, virtualisation basics; some Windows.",
+   "vincoli": "PC fisico con CPU Intel (VT-x/EPT, richiesta da DRAKVUF), 32 GB+ di RAM, rete isolata; niente VM cloud, che falsano il timing. VMware Workstation gratuito; VirtualBox GPL, Extension Pack gratuito solo per uso personale/educativo; Xen, KVM, al-khaser e pafish open source; Windows in versione di valutazione.",
+   "constraints_en": "Physical PC with an Intel CPU (VT-x/EPT, required by DRAKVUF), 32 GB+ RAM, isolated network; no cloud VMs, which distort timing. VMware Workstation is free; VirtualBox is GPL, its Extension Pack free only for personal/educational use; Xen, KVM, al-khaser and pafish are open source; Windows evaluation editions."
+  },
+  {
    "id": "r04",
    "tipo": "Research",
    "livello": "Magistrale",
@@ -351,6 +390,22 @@
    "prerequisites_en": "C, compilers (LLVM), embedded systems.",
    "vincoli": "Parte principale in simulazione su server multi-core; una board (nRF52840 DK o Nucleo, 20–50 €) per misure reali. Verifica con glitch hardware opzionale. LLVM, MCUboot, TF-M, Unicorn e QEMU sono open source; licenze delle contromisure accademiche da verificare.",
    "constraints_en": "Main part in simulation on a multi-core server; a board (nRF52840 DK or Nucleo, €20–50) for real measurements. Hardware glitch verification optional. LLVM, MCUboot, TF-M, Unicorn and QEMU are open source; licences of academic countermeasures to be checked."
+  },
+  {
+   "id": "r11",
+   "tipo": "Research",
+   "livello": "Magistrale",
+   "area": "Operating systems",
+   "titolo": "Rilevare gli exploit del kernel a runtime tracciando l'allocatore",
+   "title_en": "Detecting kernel exploits at runtime by tracing the allocator",
+   "domanda": "Tracciando l'allocatore del kernel con eBPF si possono riconoscere gli schemi tipici degli exploit mentre accadono, con overhead accettabile e pochi falsi positivi sui carichi normali?",
+   "question_en": "Can tracing the kernel allocator with eBPF recognise typical exploit patterns as they happen, with acceptable overhead and few false positives on normal workloads?",
+   "descrizione": "Gli exploit moderni del kernel Linux manipolano l'allocatore SLUB con schemi ricorrenti: heap spraying con oggetti come msg_msg e pipe_buffer, attacchi cross-cache, liberazione e riallocazione rapida. KASAN li vedrebbe, ma è troppo lento per la produzione. La tesi traccia con eBPF i tracepoint dell'allocatore e le system call usate per lo spraying e costruisce un rilevatore degli schemi. Lo valuta su exploit reali e pubblici del programma kernelCTF, misurando rilevamento, falsi positivi su carichi normali, overhead e resistenza a un attaccante adattivo. Obiettivo: pubblicazione.",
+   "description_en": "Modern Linux kernel exploits manipulate the SLUB allocator with recurring patterns: heap spraying with objects such as msg_msg and pipe_buffer, cross-cache attacks, rapid free and reallocation. KASAN would catch them but is too slow for production. The thesis traces the allocator tracepoints and the system calls used for spraying with eBPF, and builds a detector for these patterns. It evaluates it on real public exploits from the kernelCTF programme, measuring detection, false positives on normal workloads, overhead and resistance to an adaptive attacker. Goal: publication.",
+   "prerequisiti": "C, sistemi operativi, kernel Linux; il tracciamento con eBPF è un vantaggio.",
+   "prerequisites_en": "C, operating systems, Linux kernel; eBPF tracing is a plus.",
+   "vincoli": "VM QEMU/KVM con i kernel vulnerabili; un PC o server fisico (32 GB+) per misurare l'overhead in modo affidabile. Exploit di kernelCTF pubblicati da Google (Apache-2.0), eseguiti solo nelle VM di test; il codice eBPF va rilasciato GPL-2.0.",
+   "constraints_en": "QEMU/KVM VMs with the vulnerable kernels; a physical PC or server (32 GB+) to measure overhead reliably. kernelCTF exploits published by Google (Apache-2.0), run only in test VMs; eBPF code must be released under GPL-2.0."
   }
  ]
 }
