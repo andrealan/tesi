@@ -83,7 +83,6 @@
   },
   {
    "id": "n10",
-   "stato": "In discussione",
    "livello": "Magistrale",
    "area": "ML malware analysis",
    "titolo": "Modelli fondazionali per codice binario nella classificazione del malware",
