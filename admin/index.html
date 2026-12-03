@@ -43,7 +43,7 @@ table.mx{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .mx tbody tr:last-child td{border-bottom:0}
 .mx td.tot{font-weight:800}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
-.d-ic{background:var(--route)}.d-da{background:var(--brown)}.d-co{background:var(--mut)}.d-di{background:var(--disc)}
+.d-ic{background:var(--route)}.d-da{background:var(--brown)}.d-co{background:var(--mut)}.d-di{background:var(--disc)}.d-so{background:repeating-linear-gradient(135deg,var(--mut) 0 3px,transparent 3px 6px)}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px}
 .bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -63,7 +63,7 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .card:hover{border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .chip{border:1.5px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap;font-weight:600}
-.s-ic{color:var(--route)}.s-da{color:var(--brown)}.s-co{color:var(--mut)}.s-di{color:var(--disc)}
+.s-ic{color:var(--route)}.s-da{color:var(--brown)}.s-co{color:var(--mut)}.s-di{color:var(--disc)}.s-so{color:var(--mut);border-style:dashed}
 .exp p{margin:0 0 10px;font-size:15px}.exp ol{margin:0 0 12px;padding-left:20px;font-size:15px}.exp textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace}
 .chip.lv{color:var(--mut);font-weight:400}
 .chip.rs{color:var(--route)}
@@ -141,6 +141,7 @@ textarea{min-height:96px;resize:vertical}
         <button type="button" data-s="In corso" aria-pressed="false">In progress<small id="k-ic"></small></button>
         <button type="button" data-s="In discussione" aria-pressed="false">Under discussion<small id="k-di"></small></button>
         <button type="button" data-s="Da assegnare" aria-pressed="false">Available<small id="k-da"></small></button>
+        <button type="button" data-s="Sospesa" aria-pressed="false">On hold<small id="k-so"></small></button>
         <button type="button" data-s="Completata" aria-pressed="false">Completed<small id="k-co"></small></button>
       </div>
       <select id="f-liv" aria-label="Level"><option value="*">All levels</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option><option value="">Level not set</option></select>
@@ -160,7 +161,7 @@ textarea{min-height:96px;resize:vertical}
       <label class="wide">Title (Italian)<input name="titolo" required></label>
       <label class="wide">Title (English)<input name="title_en"></label>
       <label>Level<select name="livello"><option value="">Not set</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option></select></label>
-      <label>Status<select name="stato"><option value="Da assegnare">Available</option><option value="In discussione">Under discussion</option><option value="In corso">In progress</option><option value="Completata">Completed</option></select></label>
+      <label>Status<select name="stato"><option value="Da assegnare">Available</option><option value="In discussione">Under discussion</option><option value="In corso">In progress</option><option value="Sospesa">On hold (not published)</option><option value="Completata">Completed</option></select></label>
       <label>Type<select name="tipo"><option value="">Standard</option><option value="Research">Research (aims at publication)</option></select></label>
       <label>Area<input name="area" list="aree" placeholder="e.g. Fuzzing"></label>
       <label>Student<input name="studente" placeholder="Full name"></label>
@@ -172,6 +173,8 @@ textarea{min-height:96px;resize:vertical}
       <label class="wide">Description (English)<textarea name="description_en"></textarea></label>
       <label class="wide">Prerequisites (Italian)<input name="prerequisiti"></label>
       <label class="wide">Prerequisites (English)<input name="prerequisites_en"></label>
+      <label class="wide">Hardware and licences (Italian)<input name="vincoli"></label>
+      <label class="wide">Hardware and licences (English)<input name="constraints_en"></label>
       <label class="wide">Notes (prerequisites, progress, meetings, co-supervisor…)<textarea name="note"></textarea></label>
       <div class="acts">
         <button class="btn pri" type="submit" id="salva">Save</button>
@@ -203,11 +206,11 @@ textarea{min-height:96px;resize:vertical}
 <script>
 {
 const COL = 'tesi';
-const STATI = ['In corso', 'In discussione', 'Da assegnare', 'Completata'];
-const CLS = {'In corso': 'ic', 'In discussione': 'di', 'Da assegnare': 'da', 'Completata': 'co'};
-const CAMPI = ['titolo', 'title_en', 'livello', 'stato', 'tipo', 'area', 'studente', 'inizio', 'consegna', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'note'];
+const STATI = ['In corso', 'In discussione', 'Da assegnare', 'Sospesa', 'Completata'];
+const CLS = {'In corso': 'ic', 'In discussione': 'di', 'Da assegnare': 'da', 'Sospesa': 'so', 'Completata': 'co'};
+const CAMPI = ['titolo', 'title_en', 'livello', 'stato', 'tipo', 'area', 'studente', 'inizio', 'consegna', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'vincoli', 'constraints_en', 'note'];
 const Q = (t) => (lang === 'en' && t.question_en) ? t.question_en : (t.domanda || t.question_en || '');
-const SL = {'In corso': 'In progress', 'In discussione': 'Under discussion', 'Da assegnare': 'Available', 'Completata': 'Completed'};
+const SL = {'In corso': 'In progress', 'In discussione': 'Under discussion', 'Da assegnare': 'Available', 'Sospesa': 'On hold', 'Completata': 'Completed'};
 const LL = {'Triennale': 'Bachelor', 'Magistrale': 'Master'};
 let lang = 'en';
 try { lang = localStorage.getItem('tesi-lang') || 'en'; } catch (e) {}
@@ -232,7 +235,7 @@ function filtered() {
     && (!q || [t.titolo, t.title_en, t.studente, t.area, t.domanda, t.question_en, t.descrizione, t.description_en, t.note, t.tipo].map(str).join(' ').toLowerCase().includes(q)));
 }
 function sorted(list) {
-  const ord = {'In corso': 0, 'In discussione': 1, 'Da assegnare': 2, 'Completata': 3};
+  const ord = {'In corso': 0, 'In discussione': 1, 'Da assegnare': 2, 'Sospesa': 3, 'Completata': 4};
   return list.slice().sort((a, b) => (ord[a.stato] ?? 9) - (ord[b.stato] ?? 9)
     || str(a.consegna || '9999').localeCompare(str(b.consegna || '9999'))
     || str(a.livello).localeCompare(str(b.livello))
@@ -241,22 +244,22 @@ function sorted(list) {
 const count = (s, l) => rows.filter((t) => t.stato === s && (l === undefined || str(t.livello) === l)).length;
 
 function renderSummary() {
-  const n = {ic: count('In corso'), di: count('In discussione'), da: count('Da assegnare'), co: count('Completata')};
+  const n = {ic: count('In corso'), di: count('In discussione'), da: count('Da assegnare'), so: count('Sospesa'), co: count('Completata')};
   if (loaded) {
     const next = rows.filter((t) => t.stato === 'In corso' && t.consegna && str(t.consegna) >= oggi()).sort((a, b) => str(a.consegna).localeCompare(str(b.consegna)))[0];
-    $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals available` + (n.di ? `, <b>${n.di}</b> under discussion` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
+    $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals available` + (n.di ? `, <b>${n.di}</b> under discussion` : '') + (n.so ? `, <b>${n.so}</b> on hold` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
       + (next ? ` Next submission: <b>${esc(fd(next.consegna))}</b> (${esc(next.studente || T(next))}).` : '');
   }
   $('mx').innerHTML = STATI.map((s) => `<tr><td><span class="dot d-${CLS[s]}"></span>${SL[s]}</td>`
     + ['Triennale', 'Magistrale', ''].map((l) => `<td>${count(s, l)}</td>`).join('') + `<td class="tot">${count(s)}</td></tr>`).join('');
   const areas = {};
-  rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, di: 0, da: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
+  rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, di: 0, da: 0, so: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
   const list = Object.entries(areas).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it'));
   const max = Math.max(1, ...list.map((e) => e[1].n));
-  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} available, ${v.co} completed"><span class="nm">${esc(a)}</span>`
-    + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'di', 'da', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
+  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} available, ${v.so} on hold, ${v.co} completed"><span class="nm">${esc(a)}</span>`
+    + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'di', 'da', 'so', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
     + `<span class="n">${v.n}</span></div>`).join('') : '<p class="note">No theses yet.</p>';
-  $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-di').textContent = n.di; $('k-da').textContent = n.da; $('k-co').textContent = n.co;
+  $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-di').textContent = n.di; $('k-da').textContent = n.da; $('k-so').textContent = n.so; $('k-co').textContent = n.co;
   const sel = $('f-area'), cur = f.area;
   sel.innerHTML = '<option value="">All areas</option>' + list.map(([a]) => `<option>${esc(a)}</option>`).join('');
   sel.value = list.some(([a]) => a === cur) ? cur : '';
@@ -360,7 +363,7 @@ function exportJson() {
     if (t.stato === 'In discussione') o.stato = 'In discussione';
     if (t.tipo === 'Research') o.tipo = 'Research';
     o.livello = str(t.livello); o.area = areaMain(t.area) === 'No area' ? '' : areaMain(t.area);
-    ['titolo', 'title_en', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en'].forEach((k) => { const v = str(t[k]).trim(); if (v) o[k] = v; });
+    ['titolo', 'title_en', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'vincoli', 'constraints_en'].forEach((k) => { const v = str(t[k]).trim(); if (v) o[k] = v; });
     return o;
   }).sort((a, b) => ((a.tipo === 'Research') - (b.tipo === 'Research'))
     || ((AREE_ORD.indexOf(a.area) + 1 || 99) - (AREE_ORD.indexOf(b.area) + 1 || 99)) || a.id.localeCompare(b.id));
