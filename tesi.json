@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-02",
+ "aggiornato": "2026-12-03",
  "email": "andrea.lanzi@unimi.it",
  "paginaDocente": "https://lanzi.di.unimi.it/",
  "proposte": [
@@ -12,7 +12,9 @@
    "descrizione": "Costruire un banco di prova di agenti con strumenti (shell, file, browser, server MCP) e attacchi di prompt injection indiretta, misurando l'efficacia di difese come separazione dei privilegi, conferme e policy sulle chiamate.",
    "description_en": "Build a testbed of tool-using agents (shell, files, browser, MCP servers) and indirect prompt-injection attacks, and measure how well defenses such as privilege separation, confirmations and call policies work.",
    "prerequisiti": "Python, basi di LLM, sicurezza applicativa.",
-   "prerequisites_en": "Python, LLM basics, application security."
+   "prerequisites_en": "Python, LLM basics, application security.",
+   "vincoli": "Nessun hardware speciale; serve un budget per le API LLM oppure una GPU di laboratorio (24–80 GB) per modelli locali. AgentDojo è MIT; agenti browser solo su siti locali simulati e comandi shell solo in container.",
+   "constraints_en": "No special hardware; needs an LLM API budget or a lab GPU (24–80 GB) for local models. AgentDojo is MIT; browser agents only on simulated local sites and shell commands only in containers."
   },
   {
    "id": "n07",
@@ -23,7 +25,9 @@
    "descrizione": "Un agente che legge il codice, scrive e corregge harness, sblocca plateau di copertura proponendo seed o dizionari, e fa triage e root cause dei crash. Confronto con fuzzing non assistito sullo stesso budget di calcolo.",
    "description_en": "An agent that reads the code, writes and fixes harnesses, breaks coverage plateaus by proposing seeds or dictionaries, and triages crashes down to root cause. Compared with unassisted fuzzing on the same compute budget.",
    "prerequisiti": "Fuzzing, Python, uso di API LLM.",
-   "prerequisites_en": "Fuzzing, Python, LLM APIs."
+   "prerequisites_en": "Fuzzing, Python, LLM APIs.",
+   "vincoli": "Server di laboratorio (16–32 core, 32–64 GB di RAM, Docker) e budget per le API LLM, oppure GPU locale. Strumenti open source (OSS-Fuzz-gen, AFL++, libFuzzer); licenze dei sistemi AIxCC da verificare prima del riuso.",
+   "constraints_en": "Lab server (16–32 cores, 32–64 GB RAM, Docker) and an LLM API budget, or a local GPU. Open-source tools (OSS-Fuzz-gen, AFL++, libFuzzer); licences of AIxCC systems to be checked before reuse."
   },
   {
    "id": "n08",
@@ -34,7 +38,9 @@
    "descrizione": "Analizzare come gli agenti di coding più diffusi isolano l'esecuzione (container, sandbox di sistema, liste di permessi) e verificare sperimentalmente se un repository malevolo può indurli a uscire dai limiti previsti.",
    "description_en": "Analyse how popular coding agents isolate execution (containers, OS sandboxes, permission lists) and test experimentally whether a malicious repository can push them beyond their intended limits.",
    "prerequisiti": "Linux, container, sicurezza dei sistemi.",
-   "prerequisites_en": "Linux, containers, systems security."
+   "prerequisites_en": "Linux, containers, systems security.",
+   "vincoli": "PC o VM Linux; un Mac è consigliato per testare le sandbox macOS. Codex CLI e Gemini CLI sono open source; Claude Code, Cursor e Copilot sono proprietari e si testano solo in black-box. Piccolo budget per abbonamenti; vulnerabilità segnalate tramite i programmi ufficiali.",
+   "constraints_en": "Linux PC or VM; a Mac is recommended to test macOS sandboxes. Codex CLI and Gemini CLI are open source; Claude Code, Cursor and Copilot are proprietary and tested black-box only. Small budget for subscriptions; vulnerabilities reported through official programmes."
   },
   {
    "id": "n09",
@@ -45,40 +51,9 @@
    "descrizione": "Raccogliere i server MCP open source pubblicati e analizzarli staticamente per permessi eccessivi, esecuzione di comandi, segreti nel codice e descrizioni degli strumenti che possono manipolare l'agente (tool poisoning).",
    "description_en": "Collect published open-source MCP servers and analyse them statically for excessive permissions, command execution, hard-coded secrets and tool descriptions that can manipulate the agent (tool poisoning).",
    "prerequisiti": "Python/TypeScript, analisi statica di base.",
-   "prerequisites_en": "Python/TypeScript, basic static analysis."
-  },
-  {
-   "id": "f01",
-   "livello": "Magistrale",
-   "area": "Fuzzing",
-   "titolo": "Fuzzing stateful di protocolli di rete con inferenza dello stato",
-   "title_en": "Stateful fuzzing of network protocols with state inference",
-   "descrizione": "Applicare e confrontare fuzzer stateful (AFLNet, ChatAFL, approcci a snapshot) su implementazioni di protocolli come MQTT, QUIC o DNS, misurando la copertura degli stati del protocollo oltre a quella del codice.",
-   "description_en": "Apply and compare stateful fuzzers (AFLNet, ChatAFL, snapshot-based approaches) on implementations of protocols such as MQTT, QUIC or DNS, measuring protocol-state coverage as well as code coverage.",
-   "prerequisiti": "Reti, C, basi di fuzzing.",
-   "prerequisites_en": "Networking, C, fuzzing basics."
-  },
-  {
-   "id": "f02",
-   "livello": "Magistrale",
-   "area": "Fuzzing",
-   "titolo": "Differential fuzzing di CPU RISC-V open source",
-   "title_en": "Differential fuzzing of open-source RISC-V CPUs",
-   "descrizione": "Generare sequenze di istruzioni ed eseguirle su core RISC-V open source simulati (Verilator) e su un modello di riferimento, cercando differenze architetturali e violazioni di sicurezza (privilegi, eccezioni, PMP).",
-   "description_en": "Generate instruction sequences and run them on simulated open-source RISC-V cores (Verilator) and on a reference model, looking for architectural differences and security violations (privileges, exceptions, PMP).",
-   "prerequisiti": "Architettura degli elaboratori, Verilog di base.",
-   "prerequisites_en": "Computer architecture, basic Verilog."
-  },
-  {
-   "id": "f03",
-   "livello": "Magistrale",
-   "area": "Fuzzing",
-   "titolo": "Fuzzing differenziale di runtime WebAssembly",
-   "title_en": "Differential fuzzing of WebAssembly runtimes",
-   "descrizione": "Generare moduli Wasm validi ed eseguirli su più runtime (wasmtime, wasmer, WAMR, V8) confrontando risultati e trap, per trovare bug di compilazione e di isolamento della sandbox.",
-   "description_en": "Generate valid Wasm modules and run them on several runtimes (wasmtime, wasmer, WAMR, V8), comparing results and traps to find compilation and sandbox-isolation bugs.",
-   "prerequisiti": "Compilatori, Rust o C.",
-   "prerequisites_en": "Compilers, Rust or C."
+   "prerequisites_en": "Python/TypeScript, basic static analysis.",
+   "vincoli": "Nessun hardware: un portatile con circa 100 GB di disco. Strumenti open source (Semgrep, CodeQL per codice open source, gitleaks); API di GitHub nel rispetto dei limiti; il codice raccolto non si ridistribuisce e i segreti trovati non si usano mai.",
+   "constraints_en": "No hardware: a laptop with about 100 GB of disk. Open-source tools (Semgrep, CodeQL on open-source code, gitleaks); GitHub API within its limits; collected code is not redistributed and secrets found are never used."
   },
   {
    "id": "f04",
@@ -89,7 +64,9 @@
    "descrizione": "Scrivere harness cargo-fuzz per parser e librerie Rust molto usate, con attenzione ai blocchi unsafe, e classificare i problemi trovati (panic, overflow, violazioni di invarianti).",
    "description_en": "Write cargo-fuzz harnesses for widely used Rust parsers and libraries, focusing on unsafe blocks, and classify the issues found (panics, overflows, invariant violations).",
    "prerequisiti": "Rust di base, Linux.",
-   "prerequisites_en": "Basic Rust, Linux."
+   "prerequisites_en": "Basic Rust, Linux.",
+   "vincoli": "Nessun hardware: basta un portatile Linux (utile una macchina di laboratorio con 8+ core). Strumenti open source (cargo-fuzz/libFuzzer, Miri, toolchain Rust nightly); crate MIT/Apache-2.0.",
+   "constraints_en": "No hardware: a Linux laptop is enough (a lab machine with 8+ cores helps). Open-source tools (cargo-fuzz/libFuzzer, Miri, nightly Rust toolchain); MIT/Apache-2.0 crates."
   },
   {
    "id": "f05",
@@ -100,7 +77,9 @@
    "descrizione": "Scegliere un fuzzer pubblicato di recente e replicarne la valutazione seguendo le buone pratiche (ripetizioni, test statistici, durata, benchmark comuni), verificando se i risultati dichiarati reggono.",
    "description_en": "Pick a recently published fuzzer and replicate its evaluation following good practice (repetitions, statistical tests, duration, common benchmarks), checking whether the claimed results hold.",
    "prerequisiti": "Linux, statistica di base.",
-   "prerequisites_en": "Linux, basic statistics."
+   "prerequisites_en": "Linux, basic statistics.",
+   "vincoli": "Serve potenza di calcolo: un server di laboratorio (circa 32 core per alcuni giorni, Docker, 200–500 GB di disco). Benchmark e strumenti open source (FuzzBench, Magma, AFL++); il fuzzer replicato deve avere un artefatto pubblico con licenza che ne consenta l'uso.",
+   "constraints_en": "Needs compute: a lab server (about 32 cores for several days, Docker, 200–500 GB of disk). Open-source benchmarks and tools (FuzzBench, Magma, AFL++); the replicated fuzzer must have a public artefact whose licence allows its use."
   },
   {
    "id": "n10",
@@ -111,18 +90,9 @@
    "descrizione": "Usare embedding prodotti da modelli pre-addestrati su codice binario per similarità e attribuzione di famiglie, confrontandoli con feature classiche e misurandone la robustezza a compilatori diversi, offuscamento e deriva temporale.",
    "description_en": "Use embeddings from models pre-trained on binary code for family similarity and attribution, compare them with classic features and measure robustness to different compilers, obfuscation and temporal drift.",
    "prerequisiti": "Machine learning, reverse engineering, Python.",
-   "prerequisites_en": "Machine learning, reverse engineering, Python."
-  },
-  {
-   "id": "n11",
-   "livello": "Triennale",
-   "area": "ML malware analysis",
-   "titolo": "Varianti di malware riscritte con LLM: i classificatori reggono?",
-   "title_en": "LLM-rewritten malware variants: do classifiers hold up?",
-   "descrizione": "In laboratorio isolato, far riscrivere da un LLM il sorgente di campioni pubblici già noti mantenendone il comportamento, e misurare quanto calano i rilevamenti di classificatori ML e motori statici; discutere contromisure basate sul comportamento.",
-   "description_en": "In an isolated lab, have an LLM rewrite the source of well-known public samples while preserving their behaviour, measure how much detection by ML classifiers and static engines drops, and discuss behaviour-based countermeasures.",
-   "prerequisiti": "Python, ML di base.",
-   "prerequisites_en": "Python, basic ML."
+   "prerequisites_en": "Machine learning, reverse engineering, Python.",
+   "vincoli": "GPU con 16–24 GB di VRAM, server multi-core (64 GB di RAM) per il disassemblaggio con Ghidra, fino a 1 TB di disco. Dataset accademici (BODMAS su richiesta, MOTIF); licenze dei modelli pre-addestrati da verificare; VirusTotal solo con licenza accademica.",
+   "constraints_en": "GPU with 16–24 GB VRAM, multi-core server (64 GB RAM) for Ghidra disassembly, up to 1 TB of disk. Academic datasets (BODMAS on request, MOTIF); pre-trained model licences to be checked; VirusTotal only with an academic licence."
   },
   {
    "id": "n12",
@@ -133,7 +103,9 @@
    "descrizione": "Valutare quanto un LLM, da solo o con decompilatore e sandbox, descrive correttamente il comportamento di campioni reali ed estrae IOC, e quanto l'offuscamento (packing, stringhe cifrate, control-flow flattening) degrada le risposte.",
    "description_en": "Assess how accurately an LLM, alone or with a decompiler and sandbox, describes the behaviour of real samples and extracts IOCs, and how much obfuscation (packing, encrypted strings, control-flow flattening) degrades its answers.",
    "prerequisiti": "Reverse engineering, Python.",
-   "prerequisites_en": "Reverse engineering, Python."
+   "prerequisites_en": "Reverse engineering, Python.",
+   "vincoli": "Laboratorio isolato (VM, CAPEv2, Ghidra) e GPU di laboratorio (24–80 GB) per un modello open-weight locale, che è la base degli esperimenti; i modelli commerciali solo come confronto, perché spesso rifiutano il codice malevolo. Offuscatori: OLLVM (open), Tigress (gratuito per uso accademico); niente strumenti commerciali obbligatori.",
+   "constraints_en": "Isolated lab (VMs, CAPEv2, Ghidra) and a lab GPU (24–80 GB) for a local open-weight model, which is the basis of the experiments; commercial models only for comparison, as they often refuse malicious code. Obfuscators: OLLVM (open), Tigress (free for academic use); no commercial tools required."
   },
   {
    "id": "m01",
@@ -144,7 +116,9 @@
    "descrizione": "Raccogliere e analizzare gli strumenti usati in the wild per disattivare gli EDR (driver vulnerabili, rimozione di callback kernel, filtri WFP, abuso di PPL), classificarne le tecniche e progettare regole di rilevamento dagli eventi che restano visibili.",
    "description_en": "Collect and analyse in-the-wild tools that disable EDRs (vulnerable drivers, kernel callback removal, WFP filters, PPL abuse), classify their techniques and design detection rules from the events that remain visible.",
    "prerequisiti": "Windows internals, reverse engineering.",
-   "prerequisites_en": "Windows internals, reverse engineering."
+   "prerequisites_en": "Windows internals, reverse engineering.",
+   "vincoli": "Laboratorio isolato: host con hypervisor e 32 GB+ di RAM, VM Windows con snapshot, debug kernel via rete. Windows in versione di valutazione o Azure Dev Tools for Teaching. Test su Elastic Defend, Wazuh e Sysmon: le licenze degli EDR commerciali in genere vietano reverse engineering e confronti pubblicati. Lavoro difensivo: non si rilasciano strumenti di attacco.",
+   "constraints_en": "Isolated lab: hypervisor host with 32 GB+ RAM, Windows VMs with snapshots, network kernel debugging. Windows evaluation editions or Azure Dev Tools for Teaching. Tests on Elastic Defend, Wazuh and Sysmon: commercial EDR licences usually forbid reverse engineering and published comparisons. Defensive work: no attack tools are released."
   },
   {
    "id": "m02",
@@ -155,7 +129,9 @@
    "descrizione": "Analizzare in sandbox alcune famiglie recenti di infostealer e capire come aggirano le protezioni dei browser sui cookie (es. App-Bound Encryption di Chrome) per rubare sessioni attive, proponendo indicatori di rilevamento.",
    "description_en": "Analyse recent infostealer families in a sandbox to understand how they bypass browser cookie protections (e.g. Chrome App-Bound Encryption) to steal live sessions, and propose detection indicators.",
    "prerequisiti": "Windows, Python, basi di reverse engineering.",
-   "prerequisites_en": "Windows, Python, reverse-engineering basics."
+   "prerequisites_en": "Windows, Python, reverse-engineering basics.",
+   "vincoli": "VM Windows (16 GB+ di RAM) in rete isolata, con TPM virtuale per testare DBSC. Sandbox CAPEv2 (open source) e rete simulata (INetSim/FakeNet-NG); solo account di test, mai credenziali reali.",
+   "constraints_en": "Windows VMs (16 GB+ RAM) on an isolated network, with a virtual TPM to test DBSC. CAPEv2 sandbox (open source) and simulated network (INetSim/FakeNet-NG); test accounts only, never real credentials."
   },
   {
    "id": "m03",
@@ -166,7 +142,9 @@
    "descrizione": "Studiare campioni che interrogano un LLM durante l'esecuzione per generare codice o comandi, e skill/estensioni malevole distribuite per agenti AI. Caratterizzarne il comportamento e valutare cosa resta rilevabile (prompt nel binario, traffico verso API, chiavi).",
    "description_en": "Study samples that query an LLM during execution to generate code or commands, and malicious skills/extensions distributed for AI agents. Characterise their behaviour and assess what remains detectable (prompts in the binary, API traffic, keys).",
    "prerequisiti": "Reverse engineering, analisi di rete.",
-   "prerequisites_en": "Reverse engineering, network analysis."
+   "prerequisites_en": "Reverse engineering, network analysis.",
+   "vincoli": "Laboratorio isolato con VM; GPU con 16 GB+ di VRAM per i modelli locali. L'LLM è simulato in locale con modelli open-weight: le chiavi API trovate nei campioni non si usano mai e vanno segnalate per la revoca.",
+   "constraints_en": "Isolated lab with VMs; a GPU with 16 GB+ VRAM for local models. The LLM is simulated locally with open-weight models: API keys found in samples are never used and are reported for revocation."
   },
   {
    "id": "m04",
@@ -177,7 +155,9 @@
    "descrizione": "Misurare quanto Ghidra e IDA recuperano funzioni, tipi e stringhe da binari Rust e Go (compilati ad hoc e campioni reali) e valutare plugin e script che migliorano il recupero dei simboli.",
    "description_en": "Measure how well Ghidra and IDA recover functions, types and strings from Rust and Go binaries (purpose-built and real samples) and evaluate plugins and scripts that improve symbol recovery.",
    "prerequisiti": "C, architettura degli elaboratori, Ghidra.",
-   "prerequisites_en": "C, computer architecture, Ghidra."
+   "prerequisites_en": "C, computer architecture, Ghidra.",
+   "vincoli": "Nessun hardware (più una VM isolata per i campioni). Ghidra e GoReSym sono open source; IDA Pro è commerciale: si usa IDA Free (non commerciale) o una licenza educational, altrimenti il confronto è con Ghidra e Binary Ninja Free. Benchmark solo da programmi open source.",
+   "constraints_en": "No hardware (plus an isolated VM for samples). Ghidra and GoReSym are open source; IDA Pro is commercial: IDA Free (non-commercial) or an educational licence is used, otherwise the comparison is Ghidra vs Binary Ninja Free. Benchmark built from open-source programs only."
   },
   {
    "id": "m05",
@@ -188,7 +168,9 @@
    "descrizione": "Eseguire in sandbox l'installazione di pacchetti npm e PyPI appena pubblicati, registrare file, processi e rete e costruire un rilevatore di comportamenti malevoli, confrontandolo con gli scanner statici esistenti.",
    "description_en": "Run the installation of newly published npm and PyPI packages in a sandbox, record file, process and network activity, and build a detector of malicious behaviour, comparing it with existing static scanners.",
    "prerequisiti": "Linux, container, Python/JavaScript.",
-   "prerequisites_en": "Linux, containers, Python/JavaScript."
+   "prerequisites_en": "Linux, containers, Python/JavaScript.",
+   "vincoli": "Server o VM di laboratorio (8–16 core, 32 GB di RAM); gVisor funziona senza KVM, Firecracker richiede KVM. Strumenti open source (OpenSSF Package Analysis, GuardDog, gVisor); feed di npm e PyPI usati nel rispetto dei termini e dei limiti di frequenza; credenziali esca, mai reali.",
+   "constraints_en": "Lab server or VM (8–16 cores, 32 GB RAM); gVisor works without KVM, Firecracker needs KVM. Open-source tools (OpenSSF Package Analysis, GuardDog, gVisor); npm and PyPI feeds used within their terms and rate limits; decoy credentials only."
   },
   {
    "id": "e01",
@@ -199,7 +181,9 @@
    "descrizione": "Individuare nel firmware le funzioni Non-Secure Callable e verificare staticamente e con fuzzing se validano puntatori e lunghezze passati dal mondo non sicuro, su progetti open source come TF-M.",
    "description_en": "Locate Non-Secure Callable functions in firmware and check, statically and with fuzzing, whether they validate pointers and lengths coming from the non-secure world, on open-source projects such as TF-M.",
    "prerequisiti": "C, ARMv8-M, analisi statica.",
-   "prerequisites_en": "C, ARMv8-M, static analysis."
+   "prerequisites_en": "C, ARMv8-M, static analysis.",
+   "vincoli": "Si parte in emulazione (QEMU, board Arm MPS2/MPS3): nessun hardware obbligatorio; per confermare i bug una board TrustZone-M (STM32L5/U5, LPC55S69 o nRF5340, 20–50 €). Solo strumenti open source (TF-M, Ghidra, QEMU, AFL++); il codice degli SDK dei produttori si analizza ma non si ridistribuisce.",
+   "constraints_en": "Starts in emulation (QEMU, Arm MPS2/MPS3 boards): no hardware required; a TrustZone-M board (STM32L5/U5, LPC55S69 or nRF5340, €20–50) to confirm bugs. Open-source tools only (TF-M, Ghidra, QEMU, AFL++); vendor SDK code is analysed but not redistributed."
   },
   {
    "id": "e02",
@@ -210,7 +194,9 @@
    "descrizione": "Raccogliere firmware per microcontrollori e misurare automaticamente l'uso di MPU, stack canary, TrustZone e protezioni della flash, aggiornando gli studi su larga scala esistenti.",
    "description_en": "Collect microcontroller firmware and automatically measure the use of MPU, stack canaries, TrustZone and flash protections, updating existing large-scale studies.",
    "prerequisiti": "Python, basi di ARM.",
-   "prerequisites_en": "Python, ARM basics."
+   "prerequisites_en": "Python, ARM basics.",
+   "vincoli": "Nessun hardware: analisi statica su PC. Strumenti open source (Ghidra, Capstone, binwalk). Solo firmware scaricabile legalmente da fonti pubbliche, nessuna estrazione dai chip; il dataset non si ridistribuisce (solo hash e URL).",
+   "constraints_en": "No hardware: static analysis on a PC. Open-source tools (Ghidra, Capstone, binwalk). Only firmware legally downloadable from public sources, no extraction from chips; the dataset is not redistributed (hashes and URLs only)."
   },
   {
    "id": "e03",
@@ -221,7 +207,9 @@
    "descrizione": "Analizzare e fuzzare gli stack BLE open source (Zephyr, NimBLE) sia in emulazione sia over-the-air, con attenzione a pairing, L2CAP e GATT.",
    "description_en": "Analyse and fuzz open-source BLE stacks (Zephyr, NimBLE) both in emulation and over the air, focusing on pairing, L2CAP and GATT.",
    "prerequisiti": "C, reti wireless; Zephyr è un plus.",
-   "prerequisites_en": "C, wireless networking; Zephyr is a plus."
+   "prerequisites_en": "C, wireless networking; Zephyr is a plus.",
+   "vincoli": "Fuzzing in emulazione (Zephyr native_sim + BabbleSim) senza hardware; per la parte over-the-air nRF52840 DK e dongle (circa 60–80 € in tutto) e un PC Linux con USB. Stack e strumenti open source (Apache-2.0, BlueZ GPL); si usa il controller BLE open source di Zephyr invece di quello proprietario Nordic. Test solo su dispositivi propri, in laboratorio.",
+   "constraints_en": "Fuzzing in emulation (Zephyr native_sim + BabbleSim) without hardware; for over-the-air work an nRF52840 DK and dongles (about €60–80 in total) and a Linux PC with USB. Open-source stacks and tools (Apache-2.0, BlueZ GPL); Zephyr's open-source BLE controller instead of Nordic's proprietary one. Tests only on our own devices, in the lab."
   },
   {
    "id": "e04",
@@ -232,18 +220,9 @@
    "descrizione": "Misurare dove e perché i crate embedded (HAL, Embassy, driver) usano unsafe, cercare bug noti e nuovi in quei punti e discutere quali garanzie di Rust restano valide sul microcontrollore.",
    "description_en": "Measure where and why embedded crates (HALs, Embassy, drivers) use unsafe, look for known and new bugs there, and discuss which Rust guarantees still hold on a microcontroller.",
    "prerequisiti": "Rust di base, sistemi embedded.",
-   "prerequisites_en": "Basic Rust, embedded systems."
-  },
-  {
-   "id": "e05",
-   "livello": "Magistrale",
-   "area": "Embedded security",
-   "titolo": "Aggiornamenti firmware OTA e secure boot su MCU: analisi di sicurezza",
-   "title_en": "OTA firmware updates and secure boot on MCUs: a security analysis",
-   "descrizione": "Studiare i bootloader e i meccanismi di aggiornamento più diffusi (MCUboot e soluzioni dei vendor): verifica della firma, protezione dal rollback, gestione degli errori durante l'aggiornamento, provando attacchi software e fault injection a basso costo.",
-   "description_en": "Study the most common bootloaders and update mechanisms (MCUboot and vendor solutions): signature verification, rollback protection, error handling during updates, trying software attacks and low-cost fault injection.",
-   "prerequisiti": "C, sistemi embedded, crittografia di base.",
-   "prerequisites_en": "C, embedded systems, basic cryptography."
+   "prerequisites_en": "Basic Rust, embedded systems.",
+   "vincoli": "Nessun hardware per l'analisi; per confermare i bug una board economica supportata da Rust embedded (Raspberry Pi Pico, Nucleo STM32 o nRF52840 DK) oppure QEMU. Strumenti open source (cargo-geiger, Miri, probe-rs, RustSec); dati di crates.io dal dump pubblico.",
+   "constraints_en": "No hardware for the analysis; a cheap board supported by embedded Rust (Raspberry Pi Pico, STM32 Nucleo or nRF52840 DK) or QEMU to confirm bugs. Open-source tools (cargo-geiger, Miri, probe-rs, RustSec); crates.io data from the public dump."
   },
   {
    "id": "r04",
@@ -257,21 +236,9 @@
    "descrizione": "I file di istruzioni degli agenti di programmazione sono un vettore di attacco noto (istruzioni nascoste, propagazione via git), e studi recenti mostrano che solo una piccola parte delle regole di sicurezza scritte dagli sviluppatori corrisponde a un controllo che l'agente applica davvero. Si progetta un sistema che traduce queste regole in permessi, sandbox e hook verificabili, e si misura su repository reali quante regole si riescono a imporre e quanti attacchi da file avvelenati si bloccano. Obiettivo: pubblicazione.",
    "description_en": "Coding-agent instruction files are a known attack vector (hidden instructions, propagation through git), and recent studies show that only a small share of the security rules developers write correspond to a control the agent actually enforces. Design a system that turns these rules into verifiable permissions, sandboxes and hooks, and measure on real repositories how many rules can be enforced and how many poisoned-file attacks are blocked. Goal: publication.",
    "prerequisiti": "Python, sicurezza dei sistemi, Linux; esperienza con agenti di programmazione è un vantaggio.",
-   "prerequisites_en": "Python, systems security, Linux; experience with coding agents is a plus."
-  },
-  {
-   "id": "r01",
-   "tipo": "Research",
-   "livello": "Magistrale",
-   "area": "Fuzzing",
-   "titolo": "Fuzzing guidato da copertura delle azioni per agenti di programmazione e server MCP",
-   "title_en": "Action-coverage-guided fuzzing of coding agents and MCP servers",
-   "domanda": "Una copertura misurata sulle chiamate ai tool e sugli stati dell'agente trova più violazioni di sicurezza dei fuzzer per agenti esistenti?",
-   "question_en": "Does coverage measured over tool calls and agent states find more security violations than existing agent fuzzers?",
-   "descrizione": "Fuzzer per prompt injection (AgentFuzzer, fuzzing in-browser) e fuzzer guidati da copertura per sistemi multi-agente (FLARE) esistono già, ma non uniscono le due cose. Si definisce una copertura sul grafo delle chiamate ai tool e sugli stati di un agente di programmazione o di un server MCP, con oracoli di sicurezza (esfiltrazione, esecuzione di comandi, scritture fuori dal progetto), e la si confronta con AgentFuzzer e FLARE. Obiettivo: pubblicazione.",
-   "description_en": "Prompt-injection fuzzers (AgentFuzzer, in-browser fuzzing) and coverage-guided fuzzers for multi-agent systems (FLARE) already exist, but they do not combine the two. Define coverage over the tool-call graph and states of a coding agent or MCP server, with security oracles (exfiltration, command execution, writes outside the project), and compare it with AgentFuzzer and FLARE. Goal: publication.",
-   "prerequisiti": "Fuzzing, Python, LLM; interesse per la ricerca.",
-   "prerequisites_en": "Fuzzing, Python, LLMs; interest in research."
+   "prerequisites_en": "Python, systems security, Linux; experience with coding agents is a plus.",
+   "vincoli": "PC o VM Linux; Mac opzionale. Codex CLI e Gemini CLI sono open source; Claude Code si configura tramite permessi e hook documentati, in black-box. Raccolta da GitHub nel rispetto dei limiti; budget API LLM moderato.",
+   "constraints_en": "Linux PC or VM; Mac optional. Codex CLI and Gemini CLI are open source; Claude Code is configured through documented permissions and hooks, black-box. GitHub collection within rate limits; moderate LLM API budget."
   },
   {
    "id": "r02",
@@ -285,7 +252,9 @@
    "descrizione": "Approcci recenti (PromFuzz sugli smart contract, LISA sulle API C/C++) generano invarianti con LLM e li verificano con il fuzzing, mentre altri risultati indicano che gli oracoli LLM trovano pochi bug logici senza informazioni sul bug cercato. Si costruisce un benchmark di bug logici noti, per esempio in parser di protocolli con l'RFC come specifica, e si confrontano in modo controllato oracoli LLM, oracoli differenziali e revisione agentica, isolando quanto contano specifica, contesto e costo. Obiettivo: pubblicazione.",
    "description_en": "Recent approaches (PromFuzz for smart contracts, LISA for C/C++ APIs) generate invariants with LLMs and check them by fuzzing, while other results suggest LLM oracles find few logic bugs without information about the target bug. Build a benchmark of known logic bugs, for example in protocol parsers with the RFC as specification, and compare LLM oracles, differential oracles and agentic code review in a controlled way, isolating the role of specification, context and cost. Goal: publication.",
    "prerequisiti": "Fuzzing, C/C++ o Rust, Python.",
-   "prerequisites_en": "Fuzzing, C/C++ or Rust, Python."
+   "prerequisites_en": "Fuzzing, C/C++ or Rust, Python.",
+   "vincoli": "Server di laboratorio (16+ core) e budget per le API LLM oppure GPU locale (48–80 GB). Progetti del benchmark open source; strumenti AFL++/libFuzzer; disponibilità del codice delle baseline da verificare.",
+   "constraints_en": "Lab server (16+ cores) and an LLM API budget or a local GPU (48–80 GB). Open-source benchmark projects; AFL++/libFuzzer; availability of baseline code to be checked."
   },
   {
    "id": "r06",
@@ -299,7 +268,9 @@
    "descrizione": "I classificatori di famiglie di malware degradano nel tempo. Si combinano embedding di codice binario con tecniche di calibrazione e conformal prediction per riconoscere quando un campione non somiglia a nessuna famiglia nota e rifiutare la classificazione, segnalandolo all'analista. Valutazione con split temporali rigorosi su dataset con date di comparsa, misurando accuratezza, tasso di rifiuto e costo di etichettatura. Si parte da Transcend e DRMD come riferimenti, verificando se gli embedding di modelli binari recenti reggono il drift meglio di quelli più vecchi come Asm2Vec. Obiettivo: pubblicazione.",
    "description_en": "Malware family classifiers degrade over time. Combine binary-code embeddings with calibration and conformal prediction to recognise when a sample resembles no known family and abstain, flagging it to the analyst. Evaluate with strict temporal splits on datasets with first-seen dates, measuring accuracy, rejection rate and labelling cost. Start from Transcend and DRMD as baselines, checking whether embeddings from recent binary-code models withstand drift better than older ones such as Asm2Vec. Goal: publication.",
    "prerequisiti": "Machine learning, Python, basi di reverse engineering.",
-   "prerequisites_en": "Machine learning, Python, reverse-engineering basics."
+   "prerequisites_en": "Machine learning, Python, reverse-engineering basics.",
+   "vincoli": "Come n10: GPU con 16–24 GB di VRAM, server multi-core con 64 GB di RAM, fino a 1 TB di disco. Dataset con date (BODMAS su richiesta, eventualmente AndroZoo per la ricerca); VirusTotal con licenza accademica; licenze dei modelli da verificare.",
+   "constraints_en": "As n10: GPU with 16–24 GB VRAM, multi-core server with 64 GB RAM, up to 1 TB of disk. Timestamped datasets (BODMAS on request, possibly AndroZoo for research); VirusTotal with an academic licence; model licences to be checked."
   },
   {
    "id": "r07",
@@ -313,7 +284,9 @@
    "descrizione": "L'attacco è stato dimostrato di recente (ALIBI): testo inserito nelle parti non eseguibili di un binario ribalta spesso il verdetto degli analizzatori LLM. Mancano una misura nel mondo reale e difese valutate. Si cerca questo fenomeno in grandi raccolte di campioni recenti e si progettano e valutano difese come la separazione tra testo e semantica del codice e la verifica incrociata con analisi tradizionali, anche contro attaccanti adattivi. Obiettivo: pubblicazione.",
    "description_en": "The attack was recently demonstrated (ALIBI): text placed in the non-executable parts of a binary often flips the verdict of LLM analysers. What is missing is an in-the-wild measurement and evaluated defences. Look for this phenomenon in large collections of recent samples, and design and evaluate defences such as separating text from code semantics and cross-checking with traditional analysis, including against adaptive attackers. Goal: publication.",
    "prerequisiti": "Reverse engineering, Python, LLM, basi di machine learning.",
-   "prerequisites_en": "Reverse engineering, Python, LLMs, machine-learning basics."
+   "prerequisites_en": "Reverse engineering, Python, LLMs, machine-learning basics.",
+   "vincoli": "Server multi-core, alcuni TB di disco (o analisi in streaming), GPU di laboratorio (24–80 GB) per la pipeline LLM locale da difendere; modelli commerciali solo come confronto. Campioni da MalwareBazaar; la ricerca su VirusTotal richiede la licenza accademica. Niente test contro servizi di analisi AI di terzi.",
+   "constraints_en": "Multi-core server, a few TB of disk (or streaming analysis), lab GPU (24–80 GB) for the local LLM pipeline to defend; commercial models only for comparison. Samples from MalwareBazaar; searching VirusTotal requires an academic licence. No testing against third-party AI analysis services."
   },
   {
    "id": "r08",
@@ -327,7 +300,9 @@
    "descrizione": "Le protezioni basate su macchine virtuali (usate da malware e software commerciale) traducono il codice in un bytecode proprietario. Si progetta un ciclo in cui un LLM ipotizza la semantica di ogni gestore e l'esecuzione simbolica la verifica o la smentisce, fino a ricostruire il codice originale. Valutazione su protezioni open source e commerciali e su campioni reali. Si confronta con gli approcci solo simbolici (Salwan et al., VMPredator, Pushan) e si usa il benchmark VMISA per misurare la comprensione dei gestori. Obiettivo: pubblicazione.",
    "description_en": "VM-based protections (used by malware and commercial software) translate code into a proprietary bytecode. Design a loop in which an LLM hypothesises the semantics of each handler and symbolic execution confirms or refutes it, until the original code is recovered. Evaluate on open-source and commercial protectors and on real samples. Compare with purely symbolic approaches (Salwan et al., VMPredator, Pushan) and use the VMISA benchmark to measure handler understanding. Goal: publication.",
    "prerequisiti": "Reverse engineering, architetture x86, Python; angr o Triton sono un vantaggio.",
-   "prerequisites_en": "Reverse engineering, x86 architecture, Python; angr or Triton is a plus."
+   "prerequisites_en": "Reverse engineering, x86 architecture, Python; angr or Triton is a plus.",
+   "vincoli": "Server con 64 GB+ di RAM e GPU di laboratorio (24–80 GB) per un modello open-weight locale: l'LLM vede solo i gestori della VM, non il malware. VMProtect e Code Virtualizer sono commerciali (demo limitate o licenza); Tigress è gratuito per uso accademico. Solo programmi propri e campioni di malware, mai software commerciale di terzi.",
+   "constraints_en": "Server with 64 GB+ RAM and a lab GPU (24–80 GB) for a local open-weight model: the LLM only sees VM handlers, not the malware. VMProtect and Code Virtualizer are commercial (limited demos or a licence); Tigress is free for academic use. Only our own programs and malware samples, never third-party commercial software."
   },
   {
    "id": "r03",
@@ -341,7 +316,9 @@
    "descrizione": "Gli strumenti recenti (Perry, FlexEmu) ricavano i modelli delle periferiche dal codice sorgente dei driver, con buoni risultati. Nei firmware reali, però, quel codice spesso non è disponibile. Si combinano analisi del binario (accessi MMIO), datasheet e file SVD, con un LLM che propone il modello e l'esecuzione che lo corregge, e si confronta con FlexEmu e Perry nel caso senza sorgenti. Prosegue il lavoro di tesi sull'emulazione di firmware. Obiettivo: pubblicazione.",
    "description_en": "Recent tools (Perry, FlexEmu) derive peripheral models from driver source code, with good results. In real firmware, however, that code is often unavailable. Combine binary analysis (MMIO accesses), datasheets and SVD files, with an LLM proposing the model and execution correcting it, and compare with FlexEmu and Perry in the no-source setting. Builds on previous thesis work on firmware emulation. Goal: publication.",
    "prerequisiti": "Sistemi embedded, C, Python; QEMU è un vantaggio.",
-   "prerequisites_en": "Embedded systems, C, Python; QEMU is a plus."
+   "prerequisites_en": "Embedded systems, C, Python; QEMU is a plus.",
+   "vincoli": "3–5 dev board di produttori diversi (20–50 € l'una) e un debugger (quello integrato o J-Link EDU) per registrare il comportamento reale; server multi-core. QEMU e strumenti open source; datasheet dei produttori usati ma non ridistribuiti (niente documenti sotto NDA); budget API LLM moderato.",
+   "constraints_en": "3–5 dev boards from different vendors (€20–50 each) and a debugger (on-board or J-Link EDU) to record real behaviour; multi-core server. QEMU and open-source tools; vendor datasheets used but not redistributed (no NDA documents); moderate LLM API budget."
   },
   {
    "id": "r09",
@@ -355,7 +332,9 @@
    "descrizione": "Studi su larga scala (One Bad Apple, AutoFirm) hanno misurato ritardi di anni nell'aggiornamento delle componenti di terze parti nel firmware IoT basato su Linux. Il firmware dei microcontrollori, un unico binario senza simboli con RTOS, stack BLE/TCP-IP e librerie crittografiche, è molto meno studiato. Si usa la similarità di codice binario per riconoscere versioni di queste componenti, le si associa alle vulnerabilità note e si misura il ritardo con cui le correzioni arrivano ai dispositivi. Obiettivo: pubblicazione di uno studio di misura.",
    "description_en": "Large-scale studies (One Bad Apple, AutoFirm) measured years-long delays in updating third-party components in Linux-based IoT firmware. Microcontroller firmware, a single symbol-less binary with an RTOS, BLE/TCP-IP stacks and crypto libraries, is much less studied. Use binary code similarity to identify versions of these components, map them to known vulnerabilities and measure how long fixes take to reach devices. Goal: publication of a measurement study.",
    "prerequisiti": "Python, basi di reverse engineering, sistemi embedded.",
-   "prerequisites_en": "Python, reverse-engineering basics, embedded systems."
+   "prerequisites_en": "Python, reverse-engineering basics, embedded systems.",
+   "vincoli": "Nessun hardware: server multi-core e alcune centinaia di GB di disco. Componenti di riferimento open source compilati in proprio; Keil MDK Community (gratuito, non commerciale) oltre a GCC; stack proprietari dei produttori non decompilati; firmware solo da fonti pubbliche, non ridistribuito.",
+   "constraints_en": "No hardware: multi-core server and a few hundred GB of disk. Open-source reference components compiled in-house; Keil MDK Community (free, non-commercial) besides GCC; vendors' proprietary stacks are not decompiled; firmware only from public sources, not redistributed."
   },
   {
    "id": "r10",
@@ -369,7 +348,9 @@
    "descrizione": "Esistono diversi passaggi di compilazione LLVM che proteggono il codice dalla fault injection (protezione dei salti condizionali, dei loop, contromisure formalmente verificate), ma di solito i punti da proteggere vanno indicati a mano. Si sviluppa un metodo, anche con l'aiuto di un LLM, che individua automaticamente i controlli critici (verifica delle firme, controlli di versione, decisioni di avvio) e si confrontano le contromisure esistenti su bootloader reali come MCUboot, con fault simulati e, se possibile, attacchi su hardware a basso costo. Obiettivo: pubblicazione.",
    "description_en": "Several LLVM compiler passes protect code against fault injection (conditional branches, loops, formally verified countermeasures), but the code to protect usually has to be marked by hand. Develop a method, possibly LLM-assisted, that automatically finds critical checks (signature verification, version checks, boot decisions), and compare existing countermeasures on real bootloaders such as MCUboot, with simulated faults and, if possible, attacks on low-cost hardware. Goal: publication.",
    "prerequisiti": "C, compilatori (LLVM), sistemi embedded.",
-   "prerequisites_en": "C, compilers (LLVM), embedded systems."
+   "prerequisites_en": "C, compilers (LLVM), embedded systems.",
+   "vincoli": "Parte principale in simulazione su server multi-core; una board (nRF52840 DK o Nucleo, 20–50 €) per misure reali. Verifica con glitch hardware opzionale. LLVM, MCUboot, TF-M, Unicorn e QEMU sono open source; licenze delle contromisure accademiche da verificare.",
+   "constraints_en": "Main part in simulation on a multi-core server; a board (nRF52840 DK or Nucleo, €20–50) for real measurements. Hardware glitch verification optional. LLVM, MCUboot, TF-M, Unicorn and QEMU are open source; licences of academic countermeasures to be checked."
   }
  ]
 }

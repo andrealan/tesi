@@ -127,7 +127,7 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposte' : n + ' di ' + t + ' proposte',
   rsOnly: 'Solo tesi Research', rsNote: '<b>Research</b>: tesi magistrali orientate alla ricerca, con una domanda aperta e l\'obiettivo di pubblicare i risultati in un workshop o una conferenza internazionale. Indicate per chi pensa al dottorato.', rq: 'Domanda di ricerca',
   disc: 'In discussione', discN: 'Già in discussione con uno studente: puoi comunque scrivermi.',
-  pre: 'Prerequisiti', none: 'Nessuna proposta con questi filtri.',
+  pre: 'Prerequisiti', con: 'Hardware e licenze', none: 'Nessuna proposta con questi filtri.',
   email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',},
  en: {title: 'Theses with Andrea Lanzi', h1: 'Theses in systems security',
   lead: 'Bachelor\'s and master\'s thesis proposals supervised by Andrea Lanzi, Department of Computer Science, University of Milan. Topics: fuzzing, AI agent security, malware analysis (including machine learning) and embedded systems.',
@@ -140,13 +140,13 @@ const S = {
   nProp: (n, t) => n === t ? t + ' proposals' : n + ' of ' + t + ' proposals',
   rsOnly: 'Research theses only', rsNote: '<b>Research</b>: research-oriented master\'s theses with an open question and the goal of publishing the results at an international workshop or conference. A good fit if you are considering a PhD.', rq: 'Research question',
   disc: 'Under discussion', discN: 'Already under discussion with a student: you can still contact me.',
-  pre: 'Prerequisites', none: 'No proposals match these filters.',
+  pre: 'Prerequisites', con: 'Hardware and licences', none: 'No proposals match these filters.',
   email: 'Email: ', page: (u) => 'Contact details on the <a href="' + u + '">supervisor\'s page</a>.', upd: 'Updated ', uni: 'University of Milan',}
 };
 let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('tesi-lang') || 'en';
 if (!S[lang]) lang = 'en';
 const L = () => S[lang];
-const tr = (o, k) => (lang === 'en' && o[k + '_en']) || o[{title: 'titolo', description: 'descrizione', prerequisites: 'prerequisiti', abstract: 'abstract', question: 'domanda'}[k]] || o[k + '_en'] || '';
+const tr = (o, k) => (lang === 'en' && o[k + '_en']) || o[{title: 'titolo', description: 'descrizione', prerequisites: 'prerequisiti', constraints: 'vincoli', abstract: 'abstract', question: 'domanda'}[k]] || o[k + '_en'] || '';
 const lev = (v) => L()[v] || v || '';
 const f = {liv: '', area: '', rs: false, q: ''};
 const okRs = (p) => !f.rs || p.tipo === 'Research';
@@ -165,10 +165,10 @@ function renderStatic() {
 function renderProposte() {
   const q = f.q.trim().toLowerCase();
   const list = dati.proposte.filter((p) => okRs(p) && (!f.liv || p.livello === f.liv) && (!f.area || p.area === f.area)
-    && (!q || [p.titolo, p.title_en, p.descrizione, p.description_en, p.prerequisiti, p.prerequisites_en, p.domanda, p.question_en, p.area, p.tipo].join(' ').toLowerCase().includes(q)));
+    && (!q || [p.titolo, p.title_en, p.descrizione, p.description_en, p.prerequisiti, p.prerequisites_en, p.vincoli, p.constraints_en, p.domanda, p.question_en, p.area, p.tipo].join(' ').toLowerCase().includes(q)));
   $('n-prop').textContent = L().nProp(list.length, dati.proposte.length);
   $('grid').innerHTML = list.length ? list.map((p) => {
-    const pre = tr(p, 'prerequisites'), rq = tr(p, 'question');
+    const pre = tr(p, 'prerequisites'), con = tr(p, 'constraints'), rq = tr(p, 'question');
     const di = p.stato === 'In discussione';
     return `<article class="card${di ? ' disc' : ''}">
       <div class="tags"><span class="tag t-area">${esc(p.area)}</span>${p.livello ? `<span class="tag t-liv">${esc(lev(p.livello))}</span>` : ''}${p.tipo === 'Research' ? '<span class="tag t-rs">Research</span>' : ''}${di ? `<span class="tag t-di">${L().disc}</span>` : ''}</div>
@@ -176,6 +176,7 @@ function renderProposte() {
       ${rq ? `<p class="rq" aria-label="${L().rq}">${esc(rq)}</p>` : ''}
       <p>${esc(tr(p, 'description'))}</p>
       ${pre ? `<p class="pre"><b>${L().pre}:</b> ${esc(pre)}</p>` : ''}
+      ${con ? `<p class="pre"><b>${L().con}:</b> ${esc(con)}</p>` : ''}
       ${di ? `<p class="disc-n">${L().discN}</p>` : ''}
     </article>`;
   }).join('') : `<p class="empty">${L().none}</p>`;
