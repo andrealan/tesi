@@ -50,6 +50,13 @@ table.mx{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .bar .tr{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
 .bar .tr i{display:block;height:100%}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mxw{display:flex;gap:18px;align-items:center}.mxw .mx{flex:1}
+.ring{margin:0;flex:0 0 132px;position:relative}.ring svg{display:block;width:132px;height:132px}
+.ring .seg{cursor:default}.ring .seg:hover{opacity:.8}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1;pointer-events:none}
+.ring .c b{font-size:26px;font-weight:800}.ring .c span{font-size:12px;color:var(--mut)}
+@media(max-width:520px){.mxw{flex-direction:column;align-items:stretch}.ring{align-self:center}}
+.bar .tr i+i{box-shadow:inset 2px 0 0 var(--bg)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:13px;color:var(--mut)}.key span{white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
 @media(min-width:900px){.tools{position:sticky;top:0;z-index:2;background:var(--bg)}}
@@ -117,10 +124,13 @@ textarea{min-height:96px;resize:vertical}
     <div class="legend">
       <section class="panel" aria-labelledby="h-mx">
         <h2 id="h-mx">By status and level</h2>
+        <div class="mxw">
+        <figure class="ring" id="ring" aria-label="Theses by status"></figure>
         <table class="mx">
           <thead><tr><th>Status</th><th>Bachelor</th><th>Master</th><th>Not set</th><th>Total</th></tr></thead>
           <tbody id="mx"></tbody>
         </table>
+        </div>
       </section>
       <section class="panel" aria-labelledby="h-ar">
         <h2 id="h-ar">By research area</h2>
@@ -251,6 +261,22 @@ function sorted(list) {
 }
 const count = (s, l) => rows.filter((t) => t.stato === s && (l === undefined || str(t.livello) === l)).length;
 
+const RING_COL = {ic: 'var(--route)', di: 'var(--disc)', da: 'var(--brown)', so: 'url(#hatch)', co: 'var(--mut)'};
+function renderRing() {
+  const tot = rows.length, r = 52, c = 2 * Math.PI * r, gap = tot > 1 ? 2.5 : 0;
+  let off = 0;
+  const segs = STATI.map((s) => [s, count(s)]).filter(([, n]) => n > 0).map(([s, n]) => {
+    const len = n / tot * c, dash = Math.max(len - gap, 0.5);
+    const el = `<circle class="seg" cx="66" cy="66" r="${r}" fill="none" stroke="${RING_COL[CLS[s]]}" stroke-width="20"`
+      + ` stroke-dasharray="${dash.toFixed(2)} ${(c - dash).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 66 66)">`
+      + `<title>${SL[s]}: ${n} of ${tot} (${Math.round(n / tot * 100)}%)</title></circle>`;
+    off += len; return el;
+  }).join('');
+  $('ring').innerHTML = `<svg viewBox="0 0 132 132" role="img" aria-label="Theses by status: ${STATI.map((s) => SL[s] + ' ' + count(s)).join(', ')}">`
+    + `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="6" height="6" fill="var(--bg)"/><rect width="3" height="6" fill="var(--mut)"/></pattern></defs>`
+    + (tot ? segs : `<circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--line)" stroke-width="20"/>`) + '</svg>'
+    + `<div class="c"><b>${tot}</b><span>theses</span></div>`;
+}
 function renderSummary() {
   const n = {ic: count('In corso'), di: count('In discussione'), da: count('Da assegnare'), so: count('Sospesa'), co: count('Completata')};
   if (loaded) {
@@ -259,19 +285,28 @@ function renderSummary() {
       + (next ? ` Next submission: <b>${esc(fd(next.consegna))}</b> (${esc(next.studente || T(next))}).` : '');
   }
   $('key').innerHTML = STATI.map((s) => `<span><span class="dot d-${CLS[s]}"></span>${SL[s]}</span>`).join('');
+  renderRing();
   $('mx').innerHTML = STATI.map((s) => `<tr><td><span class="dot d-${CLS[s]}"></span>${SL[s]}</td>`
     + ['Triennale', 'Magistrale', ''].map((l) => `<td>${count(s, l)}</td>`).join('') + `<td class="tot">${count(s)}</td></tr>`).join('');
   const areas = {};
   rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, di: 0, da: 0, so: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
-  const list = Object.entries(areas).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it'));
+  let list = Object.entries(areas).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it'));
+  const allAreas = list.map(([x]) => x);
+  const singles = list.filter(([, v]) => v.n === 1);
+  if (singles.length > 1) {
+    const o = {ic: 0, di: 0, da: 0, so: 0, co: 0, n: 0};
+    singles.forEach(([, v]) => Object.keys(o).forEach((k) => { o[k] += v[k]; }));
+    o.names = singles.map(([a]) => a).join(', ');
+    list = list.filter(([, v]) => v.n > 1).concat([['Other', o]]);
+  }
   const max = Math.max(1, ...list.map((e) => e[1].n));
-  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} visible, ${v.so} on hold, ${v.co} completed"><span class="nm">${esc(a)}</span>`
+  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(v.names ? 'Other (' + v.names + ')' : a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} visible, ${v.so} on hold, ${v.co} completed"><span class="nm">${esc(a)}</span>`
     + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'di', 'da', 'so', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
     + `<span class="n">${v.n}</span></div>`).join('') : '<p class="note">No theses yet.</p>';
   $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-di').textContent = n.di; $('k-da').textContent = n.da; $('k-so').textContent = n.so; $('k-co').textContent = n.co;
   const sel = $('f-area'), cur = f.area;
-  sel.innerHTML = '<option value="">All areas</option>' + list.map(([a]) => `<option>${esc(a)}</option>`).join('');
-  sel.value = list.some(([a]) => a === cur) ? cur : '';
+  sel.innerHTML = '<option value="">All areas</option>' + allAreas.map((a) => `<option>${esc(a)}</option>`).join('');
+  sel.value = allAreas.includes(cur) ? cur : '';
   $('aree').innerHTML = [...new Set(rows.map((t) => str(t.area)).filter(Boolean))].sort().map((a) => `<option value="${esc(a)}">`).join('');
 }
 
