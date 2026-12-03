@@ -62,6 +62,12 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;padding-block:18px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit;font:inherit}
 .card:hover{border-color:var(--ink)}
+.card .open{all:unset;cursor:pointer;display:block}
+.card .open:focus-visible{outline:3px solid var(--route);outline-offset:2px;border-radius:4px}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.qa button{font:inherit;font-size:13px;font-weight:600;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;min-height:34px;padding:2px 10px;cursor:pointer}
+.qa button:hover{border-color:var(--ink)}
+.qa button:disabled{opacity:.5;cursor:wait}
 .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .chip{border:1.5px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap;font-weight:600}
 .s-ic{color:var(--route)}.s-da{color:var(--brown)}.s-co{color:var(--mut)}.s-di{color:var(--disc)}.s-so{color:var(--mut);border-style:dashed}
@@ -141,8 +147,7 @@ textarea{min-height:96px;resize:vertical}
       <div class="seg" id="seg" role="group" aria-label="Status">
         <button type="button" data-s="" aria-pressed="true">All<small id="k-all"></small></button>
         <button type="button" data-s="In corso" aria-pressed="false">In progress<small id="k-ic"></small></button>
-        <button type="button" data-s="In discussione" aria-pressed="false">Under discussion<small id="k-di"></small></button>
-        <button type="button" data-s="Da assegnare" aria-pressed="false">Available<small id="k-da"></small></button>
+        <button type="button" data-s="Da assegnare" aria-pressed="false">Visible<small id="k-da"></small></button>
         <button type="button" data-s="Sospesa" aria-pressed="false">On hold<small id="k-so"></small></button>
         <button type="button" data-s="Completata" aria-pressed="false">Completed<small id="k-co"></small></button>
       </div>
@@ -163,7 +168,7 @@ textarea{min-height:96px;resize:vertical}
       <label class="wide">Title (Italian)<input name="titolo" required></label>
       <label class="wide">Title (English)<input name="title_en"></label>
       <label>Level<select name="livello"><option value="">Not set</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option></select></label>
-      <label>Status<select name="stato"><option value="Da assegnare">Available</option><option value="In discussione">Under discussion</option><option value="In corso">In progress</option><option value="Sospesa">On hold (not published)</option><option value="Completata">Completed</option></select></label>
+      <label>Status<select name="stato"><option value="Da assegnare">Visible (on the website)</option><option value="In corso">In progress</option><option value="Sospesa">On hold (dashboard only)</option><option value="Completata">Completed</option></select></label>
       <label>Type<select name="tipo"><option value="">Standard</option><option value="Research">Research (aims at publication)</option></select></label>
       <label>Area<input name="area" list="aree" placeholder="e.g. Fuzzing"></label>
       <label>Student<input name="studente" placeholder="Full name"></label>
@@ -193,7 +198,7 @@ textarea{min-height:96px;resize:vertical}
   <div class="dlg exp">
     <h2 id="exp-t">Publish to the website</h2>
     <p id="exp-sum"></p>
-    <p class="note">Only available and under-discussion proposals are published to andrealan/tesi: no students, notes or dates. The site updates within a couple of minutes.</p>
+    <p class="note">Only visible proposals are published to andrealan/tesi: no students, notes or dates. The site updates within a couple of minutes.</p>
     <p id="exp-st" role="status"></p>
     <div class="acts" style="margin-top:12px">
       <button class="btn pri" type="button" id="exp-go">Publish now</button>
@@ -208,11 +213,11 @@ textarea{min-height:96px;resize:vertical}
 <script>
 {
 const COL = 'tesi';
-const STATI = ['In corso', 'In discussione', 'Da assegnare', 'Sospesa', 'Completata'];
-const CLS = {'In corso': 'ic', 'In discussione': 'di', 'Da assegnare': 'da', 'Sospesa': 'so', 'Completata': 'co'};
+const STATI = ['Da assegnare', 'In corso', 'Sospesa', 'Completata'];
+const CLS = {'In corso': 'ic', 'Da assegnare': 'da', 'Sospesa': 'so', 'Completata': 'co'};
 const CAMPI = ['titolo', 'title_en', 'livello', 'stato', 'tipo', 'area', 'studente', 'inizio', 'consegna', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'vincoli', 'constraints_en', 'note'];
 const Q = (t) => (lang === 'en' && t.question_en) ? t.question_en : (t.domanda || t.question_en || '');
-const SL = {'In corso': 'In progress', 'In discussione': 'Under discussion', 'Da assegnare': 'Available', 'Sospesa': 'On hold', 'Completata': 'Completed'};
+const SL = {'In corso': 'In progress', 'Da assegnare': 'Visible', 'Sospesa': 'On hold', 'Completata': 'Completed'};
 const LL = {'Triennale': 'Bachelor', 'Magistrale': 'Master'};
 let lang = 'en';
 try { lang = localStorage.getItem('tesi-lang') || 'en'; } catch (e) {}
@@ -237,7 +242,7 @@ function filtered() {
     && (!q || [t.titolo, t.title_en, t.studente, t.area, t.domanda, t.question_en, t.descrizione, t.description_en, t.note, t.tipo].map(str).join(' ').toLowerCase().includes(q)));
 }
 function sorted(list) {
-  const ord = {'In corso': 0, 'In discussione': 1, 'Da assegnare': 2, 'Sospesa': 3, 'Completata': 4};
+  const ord = {'In corso': 0, 'Da assegnare': 1, 'Sospesa': 2, 'Completata': 3};
   return list.slice().sort((a, b) => (ord[a.stato] ?? 9) - (ord[b.stato] ?? 9)
     || str(a.consegna || '9999').localeCompare(str(b.consegna || '9999'))
     || str(a.livello).localeCompare(str(b.livello))
@@ -246,23 +251,23 @@ function sorted(list) {
 const count = (s, l) => rows.filter((t) => t.stato === s && (l === undefined || str(t.livello) === l)).length;
 
 function renderSummary() {
-  const n = {ic: count('In corso'), di: count('In discussione'), da: count('Da assegnare'), so: count('Sospesa'), co: count('Completata')};
+  const n = {ic: count('In corso'), da: count('Da assegnare'), so: count('Sospesa'), co: count('Completata')};
   if (loaded) {
     const next = rows.filter((t) => t.stato === 'In corso' && t.consegna && str(t.consegna) >= oggi()).sort((a, b) => str(a.consegna).localeCompare(str(b.consegna)))[0];
-    $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals available` + (n.di ? `, <b>${n.di}</b> under discussion` : '') + (n.so ? `, <b>${n.so}</b> on hold` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
+    $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals visible on the website` + (n.so ? `, <b>${n.so}</b> on hold` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
       + (next ? ` Next submission: <b>${esc(fd(next.consegna))}</b> (${esc(next.studente || T(next))}).` : '');
   }
   $('key').innerHTML = STATI.map((s) => `<span><span class="dot d-${CLS[s]}"></span>${SL[s]}</span>`).join('');
   $('mx').innerHTML = STATI.map((s) => `<tr><td><span class="dot d-${CLS[s]}"></span>${SL[s]}</td>`
     + ['Triennale', 'Magistrale', ''].map((l) => `<td>${count(s, l)}</td>`).join('') + `<td class="tot">${count(s)}</td></tr>`).join('');
   const areas = {};
-  rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, di: 0, da: 0, so: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
+  rows.forEach((t) => { const a = areaMain(t.area); (areas[a] ||= {ic: 0, da: 0, so: 0, co: 0, n: 0}); areas[a][CLS[t.stato] || 'co']++; areas[a].n++; });
   const list = Object.entries(areas).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'it'));
   const max = Math.max(1, ...list.map((e) => e[1].n));
-  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.di} under discussion, ${v.da} available, ${v.so} on hold, ${v.co} completed"><span class="nm">${esc(a)}</span>`
-    + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'di', 'da', 'so', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
+  $('bars').innerHTML = list.length ? list.map(([a, v]) => `<div class="bar" title="${esc(a)}: ${v.ic} in progress, ${v.da} visible, ${v.so} on hold, ${v.co} completed"><span class="nm">${esc(a)}</span>`
+    + `<span class="tr" style="width:${(v.n / max * 100).toFixed(1)}%">${['ic', 'da', 'so', 'co'].map((k) => v[k] ? `<i class="d-${k}" style="width:${(v[k] / v.n * 100).toFixed(1)}%"></i>` : '').join('')}</span>`
     + `<span class="n">${v.n}</span></div>`).join('') : '<p class="note">No theses yet.</p>';
-  $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-di').textContent = n.di; $('k-da').textContent = n.da; $('k-so').textContent = n.so; $('k-co').textContent = n.co;
+  $('k-all').textContent = rows.length; $('k-ic').textContent = n.ic; $('k-da').textContent = n.da; $('k-so').textContent = n.so; $('k-co').textContent = n.co;
   const sel = $('f-area'), cur = f.area;
   sel.innerHTML = '<option value="">All areas</option>' + list.map(([a]) => `<option>${esc(a)}</option>`).join('');
   sel.value = list.some(([a]) => a === cur) ? cur : '';
@@ -273,15 +278,16 @@ function renderList() {
   const list = sorted(filtered());
   $('grid').innerHTML = list.map((t) => {
     const c = CLS[t.stato] || 'co';
-    return `<button type="button" class="card" data-id="${esc(t.id)}">
+    return `<div class="card" data-id="${esc(t.id)}">
       <span class="chips"><span class="chip s-${c}">${esc(SL[t.stato] || t.stato || '—')}</span><span class="chip lv">${esc(LL[t.livello] || t.livello || 'Level not set')}</span>${t.tipo === 'Research' ? '<span class="chip rs">Research</span>' : ''}</span>
-      <h3>${esc(T(t) || '(untitled)')}</h3>
+      <h3><button type="button" class="open">${esc(T(t) || '(untitled)')}</button></h3>
       ${t.studente ? `<span class="who">${esc(t.studente)}</span>` : ''}
       ${t.area ? `<span class="meta">${esc(t.area)}</span>` : ''}
       ${Q(t) ? `<p class="rq">${esc(Q(t))}</p>` : ''}
       ${D(t) ? `<p class="desc">${esc(D(t))}</p>` : ''}
       ${(t.inizio || t.consegna) ? `<span class="dates">${t.inizio ? 'Start ' + esc(fd(t.inizio)) : ''}${t.inizio && t.consegna ? ' · ' : ''}${t.consegna ? 'Due ' + esc(fd(t.consegna)) : ''}</span>` : ''}
-    </button>`;
+      ${(QA[t.stato] || []).length ? `<div class="qa">${QA[t.stato].map(([a, l]) => `<button type="button" data-act="${a}">${l}</button>`).join('')}</div>` : ''}
+    </div>`;
   }).join('');
   const st = $('state');
   if (!loaded) return;
@@ -301,7 +307,12 @@ $('f-liv').addEventListener('change', (e) => { f.liv = e.target.value; saveF(); 
 $('f-area').addEventListener('change', (e) => { f.area = e.target.value; saveF(); renderList(); });
 $('f-tipo').addEventListener('change', (e) => { f.tipo = e.target.value; saveF(); renderList(); });
 $('f-q').addEventListener('input', (e) => { f.q = e.target.value; saveF(); renderList(); });
-$('grid').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) apri(rows.find((t) => t.id === c.dataset.id)); });
+$('grid').addEventListener('click', (e) => {
+  const c = e.target.closest('.card'); if (!c) return;
+  const t = rows.find((r) => r.id === c.dataset.id); if (!t) return;
+  const b = e.target.closest('.qa button');
+  if (b) quick(t, b.dataset.act, b); else apri(t);
+});
 
 const form = $('form'), dlg = $('dlg');
 function showErr(msg) { $('err').hidden = !msg; $('err').textContent = msg || ''; }
@@ -336,6 +347,7 @@ form.addEventListener('submit', async (e) => {
     const id = editId || newId();
     await commit((rs) => upsert(rs, id, row), (editId ? 'Update: ' : 'Add: ') + (row.studente ? row.studente + ' – ' : '') + row.titolo);
     chiudi();
+    toast('Saved.' + await autoPublish(), false);
   } catch (err) { showErr(errText(err)); }
   $('salva').disabled = false;
 });
@@ -346,31 +358,66 @@ $('conferma').addEventListener('click', async () => {
     await commit((rs) => rs.filter((t) => t.id !== id), 'Delete: ' + (old ? (old.studente ? old.studente + ' – ' : '') + old.titolo : id));
     chiudi();
     lastDeleted = old ? {id, data: Object.fromEntries(Object.entries(old).filter(([k]) => k !== 'id'))} : null;
-    toast('Thesis deleted.', !!lastDeleted);
+    toast('Thesis deleted.' + await autoPublish(), !!lastDeleted);
   } catch (err) { showErr(errText(err)); }
 });
 function toast(msg, undo) {
   $('toast-t').textContent = msg; $('toast-b').hidden = !undo; $('toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; lastDeleted = null; }, 8000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; lastDeleted = null; }, 10000);
 }
 $('toast-b').addEventListener('click', async () => {
   const d = lastDeleted; $('toast').hidden = true; lastDeleted = null;
   if (!d) return;
-  try { await commit((rs) => upsert(rs, d.id, d.data), 'Restore: ' + (d.data.titolo || d.id)); } catch (err) { toast(errText(err), false); }
+  try { await commit((rs) => upsert(rs, d.id, d.data), 'Undo: ' + (d.data.titolo || d.id)); toast('Undone.' + await autoPublish(), false); } catch (err) { toast(errText(err), false); }
 });
+// Quick actions on each card, by status.
+const QA = {
+  'Da assegnare': [['assign', 'Assign'], ['hold', 'On hold']],
+  'In corso': [['done', 'Completed'], ['visible', 'Back to visible']],
+  'Sospesa': [['visible', 'Make visible']],
+};
+const QA_TO = {hold: 'Sospesa', done: 'Completata', visible: 'Da assegnare'};
+async function quick(t, act, btn) {
+  if (act === 'assign') {
+    apri(t); form.elements.stato.value = 'In corso';
+    if (!form.elements.inizio.value) form.elements.inizio.value = oggi();
+    form.elements.studente.focus(); return;
+  }
+  const to = QA_TO[act]; if (!to) return;
+  const old = Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'id'));
+  btn.disabled = true;
+  try {
+    await commit((rs) => upsert(rs, t.id, Object.assign({}, old, {stato: to, aggiornato: new Date().toISOString()})), SL[to] + ': ' + (t.studente ? t.studente + ' – ' : '') + t.titolo);
+    lastDeleted = {id: t.id, data: old};
+    toast('Moved to ' + SL[to] + '.' + await autoPublish(), true);
+  } catch (err) { btn.disabled = false; toast(errText(err), false); }
+}
+// Keeps the public website in step with the visible proposals.
+async function autoPublish() {
+  const json = exportJson().json;
+  try {
+    const cur = await gh(GH.pub, 'GET');
+    let same = false;
+    try { same = JSON.stringify(JSON.parse(b64dec(cur.content)).proposte) === JSON.stringify(JSON.parse(json).proposte); } catch (e) {}
+    if (same) return '';
+    await gh(GH.pub, 'PUT', {message: 'Update proposals from the dashboard', content: b64enc(json), sha: cur.sha, branch: 'main'});
+    return ' Website updated (live in a couple of minutes).';
+  } catch (e) {
+    return (e.status === 403 || e.status === 404) ? ' Website NOT updated: the token cannot write to andrealan/tesi.' : ' Website NOT updated: use “Publish to website” to retry.';
+  }
+}
 
-const AREE_ORD = ['AI-agentic security', 'Fuzzing', 'ML malware analysis', 'Malware analysis', 'Embedded security'];
+const AREE_ORD = ['AI-agentic security', 'Fuzzing', 'ML malware analysis', 'Malware analysis', 'Embedded security', 'Operating systems'];
 function exportJson() {
-  const pub = rows.filter((t) => t.stato === 'Da assegnare' || t.stato === 'In discussione').map((t) => {
+  const pub = rows.filter((t) => t.stato === 'Da assegnare').map((t) => {
     const o = {id: t.id};
-    if (t.stato === 'In discussione') o.stato = 'In discussione';
     if (t.tipo === 'Research') o.tipo = 'Research';
     o.livello = str(t.livello); o.area = areaMain(t.area) === 'No area' ? '' : areaMain(t.area);
     ['titolo', 'title_en', 'domanda', 'question_en', 'descrizione', 'description_en', 'prerequisiti', 'prerequisites_en', 'vincoli', 'constraints_en'].forEach((k) => { const v = str(t[k]).trim(); if (v) o[k] = v; });
     return o;
   }).sort((a, b) => ((a.tipo === 'Research') - (b.tipo === 'Research'))
     || ((AREE_ORD.indexOf(a.area) + 1 || 99) - (AREE_ORD.indexOf(b.area) + 1 || 99)) || a.id.localeCompare(b.id));
-  return {json: JSON.stringify({aggiornato: oggi(), email: 'andrea.lanzi@unimi.it', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: pub}, null, 1) + '\n', n: pub.length, di: pub.filter((p) => p.stato).length};
+  return {json: JSON.stringify({aggiornato: oggi(), email: 'andrea.lanzi@unimi.it', paginaDocente: 'https://lanzi.di.unimi.it/', proposte: pub}, null, 1) + '\n', n: pub.length};
 }
 const GH = {owner: 'andrealan', priv: 'tesi-privato', pub: 'tesi', file: 'tesi.json'};
 let token = '', sha = '';
@@ -434,7 +481,7 @@ $('ricarica').addEventListener('click', reload);
 let pubJson = '';
 $('esporta').addEventListener('click', () => {
   const e = exportJson(); pubJson = e.json;
-  $('exp-sum').textContent = `${e.n} proposals will be published` + (e.di ? `, ${e.di} of them shown as under discussion.` : '.');
+  $('exp-sum').textContent = `${e.n} proposals will be published.`;
   $('exp-st').textContent = ''; $('exp-go').disabled = false;
   const d = $('dlg-exp'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 });
