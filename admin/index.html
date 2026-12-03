@@ -50,6 +50,7 @@ table.mx{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .bar .tr{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
 .bar .tr i{display:block;height:100%}
 .bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:13px;color:var(--mut)}.key span{white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
 @media(min-width:900px){.tools{position:sticky;top:0;z-index:2;background:var(--bg)}}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
@@ -118,6 +119,7 @@ textarea{min-height:96px;resize:vertical}
       <section class="panel" aria-labelledby="h-ar">
         <h2 id="h-ar">By research area</h2>
         <div class="bars" id="bars"></div>
+        <p class="key" id="key"></p>
       </section>
     </div>
   </div>
@@ -250,6 +252,7 @@ function renderSummary() {
     $('lead').innerHTML = `You are supervising <b>${n.ic}</b> theses in progress, with <b>${n.da}</b> proposals available` + (n.di ? `, <b>${n.di}</b> under discussion` : '') + (n.so ? `, <b>${n.so}</b> on hold` : '') + (n.co ? ` and <b>${n.co}</b> completed.` : '.')
       + (next ? ` Next submission: <b>${esc(fd(next.consegna))}</b> (${esc(next.studente || T(next))}).` : '');
   }
+  $('key').innerHTML = STATI.map((s) => `<span><span class="dot d-${CLS[s]}"></span>${SL[s]}</span>`).join('');
   $('mx').innerHTML = STATI.map((s) => `<tr><td><span class="dot d-${CLS[s]}"></span>${SL[s]}</td>`
     + ['Triennale', 'Magistrale', ''].map((l) => `<td>${count(s, l)}</td>`).join('') + `<td class="tot">${count(s)}</td></tr>`).join('');
   const areas = {};
