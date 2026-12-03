@@ -95,6 +95,8 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .pdfl .gone{text-decoration:line-through;opacity:.6}
 .dates{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:auto}
 .state{padding:24px 0;color:var(--mut)}
+.fnote{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);font-size:14px}
+.fnote button{font:inherit;font-weight:600;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:2px 10px;margin-left:8px;cursor:pointer}
 .note{font-size:13px;color:var(--mut)}
 .pdfw{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
 .login{max-width:640px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:8px 0 24px}
@@ -175,6 +177,7 @@ textarea{min-height:96px;resize:vertical}
       <select id="f-tipo" aria-label="Type"><option value="">All types</option><option value="Research">Research only</option><option value="-">Standard only</option></select>
       <input id="f-q" class="grow" type="search" placeholder="Search title, student, description…" aria-label="Search">
     </div>
+    <p class="fnote" id="fnote" hidden></p>
     <p class="state" id="state">Loading…</p>
     <div class="grid" id="grid"></div>
   </div>
@@ -336,6 +339,11 @@ function renderList() {
     </div>`;
   }).join('');
   const st = $('state');
+  // Say when the level, area, type or search filters hide theses of the selected status.
+  const inStatus = rows.filter((t) => !f.s || t.stato === f.s).length, fn = $('fnote');
+  const act = [f.liv !== '*' ? 'level: ' + (LL[f.liv] || 'not set') : '', f.area ? 'area: ' + f.area : '', f.tipo ? 'type: ' + f.tipo : '', f.q.trim() ? 'search: “' + f.q.trim() + '”' : ''].filter(Boolean);
+  fn.hidden = !loaded || !act.length || list.length === inStatus;
+  if (!fn.hidden) fn.innerHTML = `Showing ${list.length} of ${inStatus}${f.s ? ' ' + esc((SL[f.s] || f.s).toLowerCase()) : ''} theses (filters: ${esc(act.join(', '))}).<button type="button" id="fclear">Clear filters</button>`;
   if (!loaded) return;
   st.hidden = list.length > 0;
   st.textContent = rows.length ? 'No theses match these filters.' : 'No theses yet: use “+ New thesis” to add the first one.';
@@ -347,6 +355,7 @@ function syncControls() {
   document.querySelectorAll('#seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === f.s)));
   $('f-liv').value = f.liv; $('f-tipo').value = f.tipo; $('f-q').value = f.q;
 }
+$('fnote').addEventListener('click', (e) => { if (!e.target.closest('#fclear')) return; Object.assign(f, {liv: '*', area: '', tipo: '', q: ''}); saveF(); $('f-area').value = ''; syncControls(); renderList(); });
 $('seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; f.s = b.dataset.s; saveF(); syncControls(); renderList(); });
 $('lang').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; try { localStorage.setItem('tesi-lang', lang); } catch (err) {} syncControls(); renderList(); });
 $('f-liv').addEventListener('change', (e) => { f.liv = e.target.value; saveF(); renderList(); });
