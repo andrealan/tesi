@@ -114,10 +114,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const safeUrl = (u) => /^https:\/\//.test(String(u || '')) ? String(u) : (/^pdf\/[\w.\-]+\.pdf$/.test(String(u || '')) ? String(u) : '');
-const AREE = ['Fuzzing', 'AI-agentic security', 'ML malware analysis', 'Malware analysis', 'Embedded security'];
+const AREE = ['Fuzzing', 'AI-agentic security', 'ML malware analysis', 'Malware analysis', 'Embedded security', 'Operating systems'];
 const S = {
  it: {title: 'Tesi con Andrea Lanzi', h1: 'Tesi in sicurezza dei sistemi',
-  lead: 'Proposte di tesi triennali e magistrali seguite da Andrea Lanzi, Dipartimento di Informatica, Università degli Studi di Milano. Temi: fuzzing, sicurezza degli agenti AI, analisi del malware (anche con machine learning) e sistemi embedded.',
+  lead: 'Proposte di tesi triennali e magistrali seguite da Andrea Lanzi, Dipartimento di Informatica, Università degli Studi di Milano. Temi: fuzzing, sicurezza degli agenti AI, analisi del malware (anche con machine learning), sistemi embedded e sistemi operativi (kernel tracing e hypervisor).',
   s1: '<b>Scegli una proposta</b> qui sotto, oppure arriva con un\'idea tua sugli stessi temi.',
   s2: '<b>Scrivimi</b> indicando la proposta, il corso di laurea e gli esami pertinenti che hai sostenuto.',
   s3: '<b>Ne parliamo</b> in un breve colloquio per definire obiettivi e tempi.',
@@ -130,7 +130,7 @@ const S = {
   pre: 'Prerequisiti', con: 'Hardware e licenze', none: 'Nessuna proposta con questi filtri.',
   email: 'Email: ', page: (u) => 'Contatti sulla <a href="' + u + '">pagina del docente</a>.', upd: 'Aggiornato il ', uni: 'Università degli Studi di Milano',},
  en: {title: 'Theses with Andrea Lanzi', h1: 'Theses in systems security',
-  lead: 'Bachelor\'s and master\'s thesis proposals supervised by Andrea Lanzi, Department of Computer Science, University of Milan. Topics: fuzzing, AI agent security, malware analysis (including machine learning) and embedded systems.',
+  lead: 'Bachelor\'s and master\'s thesis proposals supervised by Andrea Lanzi, Department of Computer Science, University of Milan. Topics: fuzzing, AI agent security, malware analysis (including machine learning), embedded systems and operating systems (kernel tracing and hypervisors).',
   s1: '<b>Pick a proposal</b> below, or bring your own idea on the same topics.',
   s2: '<b>Email me</b> with the proposal, your degree programme and the relevant exams you have passed.',
   s3: '<b>We talk</b> in a short meeting to agree on goals and timeline.',
