@@ -180,6 +180,7 @@ textarea{min-height:96px;resize:vertical}
     <p class="fnote" id="fnote" hidden></p>
     <p class="state" id="state">Loading…</p>
     <div class="grid" id="grid"></div>
+    <input type="file" id="qa-file" accept="application/pdf,.pdf" hidden>
   </div>
 </main>
 
@@ -446,9 +447,29 @@ const QA = {
   'In discussione': [['assign', 'Assign'], ['visible', 'Back to visible']],
   'In corso': [['done', 'Completed'], ['visible', 'Back to visible']],
   'Sospesa': [['visible', 'Make visible']],
+  'Completata': [['pdf', 'Upload PDF']],
 };
 const QA_TO = {hold: 'Sospesa', done: 'Completata', visible: 'Da assegnare'};
+let pdfFor = null;
+// Upload PDF from the card: the file goes to the private repository and is added to the thesis' list.
+$('qa-file').addEventListener('change', async (e) => {
+  const fl = e.target.files[0], tgt = pdfFor; e.target.value = ''; pdfFor = null;
+  if (!fl || !tgt) return;
+  const {t, btn} = tgt;
+  if (fl.size > 50e6) { toast(fl.name + ' is larger than 50 MB: not uploaded.', false); return; }
+  btn.disabled = true; btn.textContent = 'Uploading…';
+  try {
+    const nome = fl.name.replace(/\.pdf$/i, '');
+    const file = 'pdf/' + t.id + '-' + (nome.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'file') + '.pdf';
+    await ghFile(file, 'PUT', 'Add PDF ' + file, await fileB64(fl));
+    const cur = rows.find((r) => r.id === t.id) || t;
+    const list = pdfs(cur).filter((p) => p.file !== file).concat([{nome: pdfs(cur).length ? nome : 'Tesi finale', file}]);
+    await commit((rs) => upsert(rs, t.id, Object.assign(Object.fromEntries(Object.entries(cur).filter(([k]) => k !== 'id')), {pdf: list, aggiornato: new Date().toISOString()})), 'PDF: ' + (t.studente ? t.studente + ' – ' : '') + t.titolo);
+    toast('PDF uploaded: ' + fl.name + '.', false);
+  } catch (err) { btn.disabled = false; btn.textContent = 'Upload PDF'; toast(errText(err), false); }
+});
 async function quick(t, act, btn) {
+  if (act === 'pdf') { pdfFor = {t, btn}; $('qa-file').click(); return; }
   if (act === 'assign') {
     apri(t); form.elements.stato.value = 'In corso';
     if (!form.elements.inizio.value) form.elements.inizio.value = oggi();
