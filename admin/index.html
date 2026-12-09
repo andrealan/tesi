@@ -81,6 +81,9 @@ select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 .exp p{margin:0 0 10px;font-size:15px}.exp ol{margin:0 0 12px;padding-left:20px;font-size:15px}.exp textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,monospace}
 .chip.lv{color:var(--mut);font-weight:400}
 .chip.rs{color:var(--route)}
+.chip.pv{border-style:dashed}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important}
+.chk input{width:18px;height:18px;margin:0}
 .rq{margin:0;font-size:14px;font-style:italic;border-left:3px solid var(--route);padding-left:10px}
 .card h3{font-size:18px;font-weight:600;text-wrap:pretty}
 .meta{font-size:14px;color:var(--mut)}
@@ -192,6 +195,7 @@ textarea{min-height:96px;resize:vertical}
       <label class="wide">Title (English)<input name="title_en"></label>
       <label>Level<select name="livello"><option value="">Not set</option><option value="Triennale">Bachelor</option><option value="Magistrale">Master</option></select></label>
       <label>Status<select name="stato"><option value="Da assegnare">Visible (on the website)</option><option value="In discussione">Under discussion (on the website, shaded)</option><option value="In corso">In progress</option><option value="Sospesa">On hold (dashboard only)</option><option value="Completata">Completed</option></select></label>
+      <label class="wide chk"><input type="checkbox" name="privata"> Student's own proposal: dashboard only, never published on the website</label>
       <label>Type<select name="tipo"><option value="">Standard</option><option value="Research">Research (aims at publication)</option></select></label>
       <label>Area<input name="area" list="aree" placeholder="e.g. Fuzzing"></label>
       <label>Student<input name="studente" placeholder="Full name"></label>
@@ -328,7 +332,7 @@ function renderList() {
   $('grid').innerHTML = list.map((t) => {
     const c = CLS[t.stato] || 'co';
     return `<div class="card" data-id="${esc(t.id)}">
-      <span class="chips"><span class="chip s-${c}">${esc(SL[t.stato] || t.stato || '—')}</span><span class="chip lv">${esc(LL[t.livello] || t.livello || 'Level not set')}</span>${t.tipo === 'Research' ? '<span class="chip rs">Research</span>' : ''}</span>
+      <span class="chips"><span class="chip s-${c}">${esc(SL[t.stato] || t.stato || '—')}</span><span class="chip lv">${esc(LL[t.livello] || t.livello || 'Level not set')}</span>${t.tipo === 'Research' ? '<span class="chip rs">Research</span>' : ''}${t.privata ? '<span class="chip pv" title="Student\'s own proposal: never published on the website">Student proposal · not online</span>' : ''}</span>
       <h3><button type="button" class="open">${esc(T(t) || '(untitled)')}</button></h3>
       ${t.studente ? `<span class="who">${esc(t.studente)}</span>` : ''}
       ${t.area ? `<span class="meta">${esc(t.area)}</span>` : ''}
@@ -377,6 +381,7 @@ function showErr(msg) { $('err').hidden = !msg; $('err').textContent = msg || ''
 function apri(t) {
   editId = t ? t.id : null;
   CAMPI.forEach((k) => { form.elements[k].value = t ? str(t[k]) : (k === 'stato' ? 'Da assegnare' : ''); });
+  form.elements.privata.checked = !!(t && t.privata);
   $('dlg-t').textContent = t ? 'Edit thesis' : 'New thesis';
   $('elimina').hidden = !t; $('conferma').hidden = true; showErr('');
   pdfEdit = pdfs(t).map((p) => Object.assign({}, p)); $('pdf-in').value = ''; renderPdfl();
@@ -399,6 +404,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const row = {};
   CAMPI.forEach((k) => { row[k] = str(form.elements[k].value).trim(); });
+  row.privata = form.elements.privata.checked;
   if (!row.titolo) { showErr('The Italian title is required (copy the English one if there is no Italian version).'); return; }
   row.aggiornato = new Date().toISOString();
   $('salva').disabled = true;
@@ -416,6 +422,7 @@ form.addEventListener('submit', async (e) => {
       if (!keep.some((k) => k.file === file)) keep.push({nome, file});
     }
     if (keep.length) row.pdf = keep; else delete row.pdf;
+    if (!row.privata) delete row.privata;
     await commit((rs) => upsert(rs, id, row), (editId ? 'Update: ' : 'Add: ') + (row.studente ? row.studente + ' – ' : '') + row.titolo);
     chiudi();
     toast('Saved.' + await autoPublish(), false);
@@ -505,7 +512,8 @@ async function autoPublish() {
 
 const AREE_ORD = ['AI-agentic security', 'Fuzzing', 'ML malware analysis', 'Malware analysis', 'Embedded security', 'Operating systems'];
 function exportJson() {
-  const pub = rows.filter((t) => t.stato === 'Da assegnare' || t.stato === 'In discussione').map((t) => {
+  // Student-proposed theses (privata) stay in the dashboard only.
+  const pub = rows.filter((t) => (t.stato === 'Da assegnare' || t.stato === 'In discussione') && !t.privata).map((t) => {
     const o = {id: t.id};
     if (t.stato === 'In discussione') o.stato = 'In discussione';
     if (t.tipo === 'Research') o.tipo = 'Research';
