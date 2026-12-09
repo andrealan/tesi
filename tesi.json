@@ -56,6 +56,20 @@
    "constraints_en": "No hardware: a laptop with about 100 GB of disk. Open-source tools (Semgrep, CodeQL on open-source code, gitleaks); GitHub API within its limits; collected code is not redistributed and secrets found are never used."
   },
   {
+   "id": "n13",
+   "stato": "In discussione",
+   "livello": "Triennale",
+   "area": "AI-agentic security",
+   "titolo": "Agente AI per il rilevamento automatico di e-mail di phishing",
+   "title_en": "An AI agent for automatic phishing e-mail detection",
+   "descrizione": "Un agente basato su un LLM che classifica le e-mail (legittima, sospetta, phishing) e verifica i propri sospetti con strumenti: analisi degli header (SPF, DKIM, DMARC, mittente e percorso), estrazione dei link, domini simili a marchi noti (dnstwist), reputazione dei domini e analisi statica degli allegati. L'LLM usa solo strumenti in lettura e restituisce un verdetto JSON; lo spostamento della mail lo decide il codice, per limitare l'effetto della prompt injection. La valutazione confronta l'agente con lo stesso LLM senza strumenti e con le sole regole classiche, su e-mail recenti con header verificabili e su testi in italiano, e misura la resistenza alla prompt injection.",
+   "description_en": "An LLM-based agent that classifies e-mails (legitimate, suspicious, phishing) and checks its suspicions with tools: header analysis (SPF, DKIM, DMARC, sender and route), link extraction, look-alike domains of well-known brands (dnstwist), domain reputation and static attachment analysis. The LLM only has read-only tools and returns a JSON verdict; moving the e-mail is decided by code, to limit the effect of prompt injection. The evaluation compares the agent with the same LLM without tools and with classic rules alone, on recent e-mails with verifiable headers and on Italian texts, and measures resistance to prompt injection.",
+   "prerequisiti": "Python; nozioni di base su e-mail (SMTP, header) e LLM.",
+   "prerequisites_en": "Python; basic knowledge of e-mail (SMTP, headers) and LLMs.",
+   "vincoli": "LLM via API con limite di spesa (pochi euro) o modello locale; nessuna e-mail reale inviata a servizi esterni senza consenso; a VirusTotal solo domini e hash; campioni di phishing in una VM isolata.",
+   "constraints_en": "LLM via API with a spending cap (a few euros) or a local model; no real e-mails sent to external services without consent; only domains and hashes to VirusTotal; phishing samples kept in an isolated VM."
+  },
+  {
    "id": "f04",
    "livello": "Triennale",
    "area": "Fuzzing",
