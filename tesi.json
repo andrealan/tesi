@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-03",
+ "aggiornato": "2026-12-09",
  "email": "andrea.lanzi@unimi.it",
  "paginaDocente": "https://lanzi.di.unimi.it/",
  "proposte": [
@@ -109,6 +109,7 @@
   },
   {
    "id": "m01",
+   "stato": "In discussione",
    "livello": "Magistrale",
    "area": "Malware analysis",
    "titolo": "EDR killer: tassonomia delle tecniche e rilevamento dalla telemetria",
